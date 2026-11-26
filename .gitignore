@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Entornos y secretos
+.venv/
+venv/
+env/
+.env
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Datos crudos y pesos grandes (usar data_sample/ para muestras ligeras)
+data/raw/
+models/*.pt
+models/*.pth
+models/*.h5
+models/*.keras
+models/*.joblib
+models/*.pkl
+*.faiss
+
+# Sistema
+.DS_Store
+Thumbs.db
