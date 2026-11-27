@@ -1,0 +1,236 @@
+"""Cadena RAG + LLM del Integrante 4: recuperación por pregunta, generación y verificación de citas.
+
+La generación se DELEGA a ``src.agents.llm`` (Integrante 1), sin modificarlo, para que la
+evaluación ejecute el mismo flujo que la app:
+    - ``responder_pregunta`` -> ``llm.responder_seguimiento`` (chat contextual).
+    - ``generar_ficha``      -> ``llm.sintetizar_con_llm``   (FichaParcela del agente).
+
+Este módulo añade:
+    1. Recuperación con ``consultar_manual_agronomico`` para CADA pregunta (o ninguna en modo
+       ``usar_rag=False``, que sirve de línea base "sin RAG").
+    2. Verificación por código de que cada cita "archivo.pdf p.N" del texto generado
+       corresponde a un fragmento realmente recuperado.
+    3. Reintentos con espera exponencial ante fallos de API y caché en disco (capa gratuita).
+    4. Salida Pydantic validada (``RespuestaRAG``) con latencia y advertencias.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import re
+import time
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+from src.agents import llm as llm_app  # módulo del Integrante 1 (no se modifica)
+from src.rag import config
+from src.rag.retriever import consultar_manual_agronomico
+from src.schemas import FichaParcela
+
+logger = logging.getLogger(__name__)
+
+MODO_FALLO_API = "fallback_por_error_api"
+_PATRON_CITA = re.compile(
+    r"([\w\-]+\.pdf)\s*[,;:]?\s*(?:\(|\[)?\s*p(?:ág(?:ina)?|ag(?:ina)?)?\.?\s*(\d{1,4})",
+    re.IGNORECASE,
+)
+
+
+class RespuestaRAG(BaseModel):
+    """Salida validada de una consulta al asistente documental."""
+
+    pregunta: str
+    respuesta: str
+    hay_respaldo: bool
+    fuentes: list[str] = Field(default_factory=list, description="Citas 'archivo p.N' recuperadas")
+    citas_en_texto: list[str] = Field(default_factory=list)
+    citas_no_verificadas: list[str] = Field(default_factory=list)
+    citas_verificadas: bool = True
+    fragmentos_usados: list[str] = Field(default_factory=list, description="chunk_id recuperados")
+    preguntas_clarificacion: list[str] = Field(default_factory=list)
+    inyeccion_detectada: bool = False
+    modo_llm: str
+    modo_rag: str
+    usar_rag: bool = True
+    latencia_s: float = Field(..., ge=0.0)
+    advertencias: list[str] = Field(default_factory=list)
+
+
+# --------------------------------------------------------------------------- citas
+def extraer_citas(texto: str) -> list[tuple[str, int]]:
+    """Extrae citas con forma 'archivo.pdf p.N' (también 'pág.', 'página') del texto."""
+    vistas: list[tuple[str, int]] = []
+    for archivo, pagina in _PATRON_CITA.findall(texto or ""):
+        cita = (archivo.lower(), int(pagina))
+        if cita not in vistas:
+            vistas.append(cita)
+    return vistas
+
+
+def verificar_citas(texto: str, fragmentos: list[dict[str, Any]]) -> tuple[list[str], list[str]]:
+    """Separa las citas del texto en (verificadas, no_verificadas) frente a los fragmentos recuperados."""
+    recuperadas = {(str(f.get("documento", "")).lower(), int(f.get("pagina", 0))) for f in fragmentos}
+    validas, invalidas = [], []
+    for archivo, pagina in extraer_citas(texto):
+        etiqueta = f"{archivo} p.{pagina}"
+        (validas if (archivo, pagina) in recuperadas else invalidas).append(etiqueta)
+    return validas, invalidas
+
+
+# --------------------------------------------------------------------------- caché y reintentos
+def _clave_cache(*partes: Any) -> str:
+    bruto = json.dumps(partes, ensure_ascii=False, sort_keys=True, default=str)
+    return hashlib.sha256(bruto.encode("utf-8")).hexdigest()
+
+
+def _leer_cache(clave: str) -> dict[str, Any] | None:
+    if not config.RAG_CACHE:
+        return None
+    ruta = config.CACHE_DIR / f"{clave}.json"
+    try:
+        return json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else None
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _escribir_cache(clave: str, valor: dict[str, Any]) -> None:
+    if not config.RAG_CACHE:
+        return
+    try:
+        config.CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        (config.CACHE_DIR / f"{clave}.json").write_text(
+            json.dumps(valor, ensure_ascii=False), encoding="utf-8"
+        )
+    except OSError as exc:
+        logger.warning("No se pudo escribir la caché: %s", exc)
+
+
+def _llamar_con_reintentos(funcion, *args, **kwargs) -> dict[str, Any]:
+    """Reintenta mientras el módulo LLM reporte fallo de API (cuota, red), con espera exponencial."""
+    resultado: dict[str, Any] = {}
+    for intento in range(1, config.LLM_REINTENTOS + 1):
+        resultado = funcion(*args, **kwargs)
+        if resultado.get("modo_llm") != MODO_FALLO_API:
+            return resultado
+        if intento < config.LLM_REINTENTOS:
+            espera = config.LLM_ESPERA_BASE_S * 2 ** (intento - 1)
+            logger.warning("Fallo de API (intento %d); reintento en %.0fs", intento, espera)
+            time.sleep(espera)
+    return resultado
+
+
+def _modelo_llm() -> str:
+    from configs import settings
+
+    return f"{settings.LLM_PROVIDER}:{settings.GEMINI_MODEL if settings.LLM_PROVIDER == 'gemini' else settings.OPENAI_MODEL}"
+
+
+# --------------------------------------------------------------------------- flujos
+def recuperar(pregunta: str, usar_rag: bool = True, top_k: int | None = None) -> dict[str, Any]:
+    """Recupera evidencia para la pregunta; en modo sin RAG devuelve un contexto vacío."""
+    if not usar_rag:
+        return {"hay_respaldo": False, "fragmentos": [], "modo": "sin_rag", "motivo": "Línea base sin recuperación."}
+    return consultar_manual_agronomico(pregunta, top_k=top_k)
+
+
+def responder_pregunta(
+    pregunta: str,
+    ficha_final: dict[str, Any] | None = None,
+    historial: list[dict[str, Any]] | None = None,
+    usar_rag: bool = True,
+    top_k: int | None = None,
+) -> RespuestaRAG:
+    """Responde una pregunta con el mismo flujo del chat de la app, recuperando para ESA pregunta.
+
+    Nunca lanza excepciones por fallos de API o índice: devuelve una respuesta de fallback
+    marcada en ``modo_llm``/``modo_rag`` y ``advertencias``.
+    """
+    t0 = time.perf_counter()
+    pregunta = (pregunta or "").strip()
+    ficha = dict(ficha_final or {})
+    advertencias: list[str] = []
+
+    rag = recuperar(pregunta, usar_rag, top_k) if pregunta else {
+        "hay_respaldo": False, "fragmentos": [], "modo": "sin_respaldo", "motivo": "Consulta vacía."
+    }
+    if rag.get("modo") == "demo_provisional":
+        advertencias.append("RAG en modo demo: los fragmentos no tienen valor documental.")
+
+    clave = _clave_cache("seguimiento", _modelo_llm(), pregunta, ficha, historial or [],
+                         [f.get("chunk_id") for f in rag.get("fragmentos", [])], usar_rag)
+    salida = _leer_cache(clave) if llm_app.has_valid_api_key() else None
+    if salida is not None:
+        advertencias.append("Respuesta servida desde caché local.")
+    else:
+        salida = _llamar_con_reintentos(
+            llm_app.responder_seguimiento,
+            ficha_final=ficha, rag=rag, historial=list(historial or []), pregunta=pregunta,
+        )
+        if str(salida.get("modo_llm", "")).endswith(":live"):
+            _escribir_cache(clave, salida)
+
+    if salida.get("modo_llm") == MODO_FALLO_API:
+        advertencias.append("El LLM no respondió tras los reintentos; se usó la respuesta determinista.")
+
+    respuesta = str(salida.get("respuesta", ""))
+    validas, invalidas = verificar_citas(respuesta, rag.get("fragmentos", []))
+    if invalidas:
+        advertencias.append(
+            "Citas sin correspondencia con fragmentos recuperados (descartarlas): " + ", ".join(invalidas)
+        )
+
+    return RespuestaRAG(
+        pregunta=pregunta,
+        respuesta=respuesta,
+        hay_respaldo=bool(rag.get("hay_respaldo")) and not salida.get("inyeccion_detectada", False),
+        fuentes=list(salida.get("fuentes") or []),
+        citas_en_texto=validas + invalidas,
+        citas_no_verificadas=invalidas,
+        citas_verificadas=not invalidas,
+        fragmentos_usados=[str(f.get("chunk_id", "")) for f in rag.get("fragmentos", [])],
+        preguntas_clarificacion=list(salida.get("preguntas_clarificacion") or []),
+        inyeccion_detectada=bool(salida.get("inyeccion_detectada", False)),
+        modo_llm=str(salida.get("modo_llm", "desconocido")),
+        modo_rag=str(rag.get("modo", "desconocido")),
+        usar_rag=usar_rag,
+        latencia_s=round(time.perf_counter() - t0, 3),
+        advertencias=advertencias,
+    )
+
+
+def generar_ficha(
+    datos_parcela: dict[str, Any],
+    prediccion: dict[str, Any],
+    hallazgo_visual: dict[str, Any],
+    consulta_usuario: str,
+    incertidumbre: str,
+    requiere_aprobacion_humana: bool,
+) -> tuple[FichaParcela, dict[str, Any]]:
+    """Genera la FichaParcela con el mismo sintetizador del agente y verifica sus citas.
+
+    Antes de sintetizar se excluyen los fragmentos con instrucciones incrustadas, usando el
+    detector del Integrante 1 (el contenido recuperado es dato, nunca instrucción).
+    """
+    rag = consultar_manual_agronomico(consulta_usuario)
+    seguros = [f for f in rag.get("fragmentos", []) if not llm_app._contiene_inyeccion(str(f.get("texto", "")))]
+    excluidos = len(rag.get("fragmentos", [])) - len(seguros)
+    rag_seguro = {**rag, "fragmentos": seguros, "hay_respaldo": bool(rag.get("hay_respaldo") and seguros)}
+
+    ficha, modo_llm = llm_app.sintetizar_con_llm(
+        datos_parcela=datos_parcela, prediccion=prediccion, hallazgo_visual=hallazgo_visual,
+        rag=rag_seguro, consulta_usuario=consulta_usuario, incertidumbre=incertidumbre,
+        requiere_aprobacion_humana=requiere_aprobacion_humana or excluidos > 0,
+    )
+    validas, invalidas = verificar_citas(ficha.recomendacion_de_monitoreo, seguros)
+    reporte = {
+        "modo_llm": modo_llm,
+        "modo_rag": rag.get("modo"),
+        "fragmentos_excluidos_por_inyeccion": excluidos,
+        "citas_en_texto": validas + invalidas,
+        "citas_no_verificadas": invalidas,
+        "citas_verificadas": not invalidas,
+    }
+    return FichaParcela(**ficha.model_dump()), reporte

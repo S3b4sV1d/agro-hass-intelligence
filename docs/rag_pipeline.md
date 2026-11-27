@@ -61,6 +61,31 @@ El índice se guarda en `src/rag/indice/` (no se versiona) con `index.faiss`, `f
   pide revisión humana.
 - Ambos umbrales se configuran por entorno (`RAG_UMBRAL_RERANK` y `RAG_UMBRAL` si `RAG_RERANK=false`).
 
+## Cadena LLM (Fase 4) · `src/rag/chain.py`
+Para que la evaluación ejecute el mismo flujo que la app, la generación se **delega** a `src/agents/llm.py`
+(Integrante 1), que se importa sin modificarlo:
+
+| Función | Qué hace | Delegación |
+|---|---|---|
+| `responder_pregunta(pregunta, ficha, historial, usar_rag=True)` | Recupera para **cada** pregunta, genera la respuesta y verifica las citas; devuelve `RespuestaRAG` (Pydantic) | `llm.responder_seguimiento` |
+| `generar_ficha(...)` | Excluye los fragmentos con instrucciones incrustadas, sintetiza la `FichaParcela` y verifica las citas de la recomendación | `llm.sintetizar_con_llm` |
+| `verificar_citas(texto, fragmentos)` | Extrae citas `archivo.pdf p.N` (también "pág." o "página") y las separa en verificadas y no verificadas según los fragmentos recuperados | — |
+
+- **Prompt de sistema:** el de la consigna, definido en `llm.SYSTEM_PROMPT`.
+- **LLM:** Gemini por variable de entorno (`GEMINI_MODEL`; se recomienda `gemini-3.5-flash-lite`, que en la página
+  oficial de precios figura como gratuito en la capa gratuita). Sin clave de API, `llm.py` responde con un *fallback*
+  determinista (modo demo offline).
+- **Línea base sin RAG:** `usar_rag=False` pasa un contexto vacío por el mismo flujo.
+- **Fallos:** reintentos con espera exponencial (`RAG_LLM_REINTENTOS=3`, base 4 s) cuando `llm.py` informa
+  `fallback_por_error_api`; caché en disco de las respuestas en vivo (`src/rag/cache/`, no versionada) para no
+  gastar la cuota en reejecuciones; las consultas vacías no recuperan y piden aclaración; un índice ausente se maneja
+  en `retriever.py`.
+- **Inyección:** el chat filtra los fragmentos con el detector de `llm.py`; `generar_ficha` aplica el mismo filtro
+  antes de sintetizar y fuerza la aprobación humana.
+- **Privacidad:** en la capa gratuita de Gemini, Google usa el contenido para mejorar sus productos ("Used to improve
+  our products: Yes"). Solo se envían la pregunta, los fragmentos públicos del corpus y la ficha calculada; nunca
+  datos personales.
+
 ## Limitaciones conocidas
 1. El conjunto de desarrollo es pequeño (30 consultas): cada consulta contestable vale 5 puntos porcentuales de Hit@k.
 2. Etiquetas de referencia incompletas: una consulta puede tener respuestas válidas en páginas no etiquetadas, lo que subestima Hit@k.
@@ -68,3 +93,8 @@ El índice se guarda en `src/rag/indice/` (no se versiona) con `index.faiss`, `f
    En la Fase 4 se evaluará reformular la consulta con el contexto del hallazgo visual antes de recuperar.
 4. Latencia en CPU: el reranking añade alrededor de 1–2 s por consulta. La primera consulta además carga los modelos (~20 s).
 5. La página citada es la del PDF; en los capítulos de AGROSAVIA difiere de la página impresa del libro.
+6. La verificación de citas solo reconoce el formato `archivo.pdf p.N`. Una cita en prosa ("según el manual de
+   SENASA") no se detecta; esas respuestas se revisan a mano en la Fase 5 (fidelidad).
+7. El *fallback* determinista de `llm.py` transcribe el fragmento completo y, sin ficha, siempre pide "ejecutar
+   primero el análisis", incluso para preguntas puramente documentales.
+8. La defensa contra inyección es por patrones (regex); no detecta paráfrasis nuevas. Se medirá en la Fase 5.

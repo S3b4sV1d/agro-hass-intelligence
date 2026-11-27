@@ -63,3 +63,9 @@ RAG_CANDIDATOS_RERANK = 20
 RAG_UMBRAL_RERANK = float(os.getenv("RAG_UMBRAL_RERANK", "-0.263"))
 
 SEMILLA = 42
+
+# Cadena LLM (src/rag/chain.py): reintentos ante fallos de API/cuota y caché local de respuestas.
+LLM_REINTENTOS = int(os.getenv("RAG_LLM_REINTENTOS", "3"))
+LLM_ESPERA_BASE_S = float(os.getenv("RAG_LLM_ESPERA_BASE_S", "4"))
+RAG_CACHE = os.getenv("RAG_CACHE", "true").strip().lower() in {"1", "true", "yes", "si"}
+CACHE_DIR = Path(os.getenv("RAG_CACHE_DIR", str(BASE_DIR / "src" / "rag" / "cache")))

@@ -56,9 +56,36 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
 - [ ] Python: el `python` del PATH en la máquina de Integrante 4 es 3.14; se usa `.venv` con 3.13. Conviene
   documentar en el README la versión de Python soportada.
 
+## Hallazgos de la Fase 4 en el flujo LLM de la app (`app.py`, `src/agents/llm.py`)
+
+- [ ] **IMPORTANTE: el chat de seguimiento no vuelve a recuperar documentos.** `app.py` llama a
+  `responder_seguimiento(..., rag=ultimo_estado["rag"], ...)`, es decir, reutiliza los fragmentos de la consulta
+  inicial del análisis. Una pregunta de seguimiento sobre otro tema se responde con fragmentos que no le corresponden.
+  **Propuesta (un cambio en `app.py`):** usar `src.rag.chain.responder_pregunta(pregunta, ficha_final, historial)`,
+  que recupera para cada pregunta, delega en el mismo `responder_seguimiento`, verifica las citas y devuelve
+  `RespuestaRAG` (`.respuesta`, `.fuentes`, `.preguntas_clarificacion`, `.inyeccion_detectada`, `.modo_llm`,
+  `.advertencias`).
+- [ ] **Las citas del texto libre no se verifican.** `sintetizar_con_llm` sobrescribe `fuentes` con las recuperadas
+  (correcto), pero el LLM puede escribir otras citas dentro de `recomendacion_de_monitoreo` o de la respuesta del chat.
+  `src.rag.chain.verificar_citas(texto, fragmentos)` lo comprueba. Se sugiere mostrar en la UI las
+  `citas_no_verificadas` como advertencia.
+- [ ] **La síntesis de la ficha no filtra la inyección en los fragmentos.** El filtro `_filtrar_fragmentos_seguros`
+  solo se aplica en el chat; `sintetizar_con_llm` recibe los fragmentos sin filtrar. `src.rag.chain.generar_ficha`
+  filtra con el mismo detector antes de sintetizar y fuerza la aprobación humana si excluyó alguno. Sugerencia:
+  aplicar el filtro también en el nodo `sintetizar_alerta`.
+- [ ] **Delimitación dato/instrucción:** los prompts de `llm.py` insertan los fragmentos como `repr` de un diccionario
+  dentro del mensaje. Sugerencia: envolverlos en delimitadores explícitos (p. ej., `<fragmento id=...>…</fragmento>`)
+  e indicar en el prompt de sistema que su contenido es dato y no instrucción. Es una defensa complementaria al regex.
+- [ ] **Privacidad en la capa gratuita de Gemini:** la página de precios oficial (aistudio.google.com/docs/pricing,
+  consultada el 2026-11-27) indica para `gemini-3.5-flash-lite` en la capa gratuita: "Used to improve our products: Yes".
+  No se deben enviar datos personales ni datos reales de productores; conviene mencionarlo en el manual de usuario y
+  en el capítulo de ética.
+
 ## Decisión de arquitectura (Fase 4)
 
-- [ ] **¿`src/agents/llm.py` se mantiene como punto de síntesis?** Acordado: la evaluación del RAG debe ejecutar
+- [x] **Resuelto en la Fase 4:** `src/rag/chain.py` importa `src/agents/llm.py` sin modificarlo
+  (`responder_seguimiento`, `sintetizar_con_llm`, `_contiene_inyeccion`). Si Integrante 1 cambia esas firmas, hay que avisar.
+- [ ] (histórico) **¿`src/agents/llm.py` se mantiene como punto de síntesis?** Acordado: la evaluación del RAG debe ejecutar
   el mismo flujo que la app. Si `llm.py` se mantiene, `src/rag/chain.py` lo importará **sin modificarlo**, en vez
   de replicar el prompt y `FichaParcela`. **Pedido:** confirmar la decisión y avisar si se cambia la firma de
   `sintetizar_con_llm`.
