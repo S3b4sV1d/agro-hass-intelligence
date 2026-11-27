@@ -9,6 +9,8 @@ import requests
 from configs import settings
 from src.agents.llm import sintetizar_con_llm
 from src.ml.predict import predecir_rendimiento
+from src.observability import log_event, measure_latency_ms
+from src.ports import ReportDispatcher, ServiceBundle
 from src.rag.retriever import consultar_manual_agronomico
 from src.schemas import N8nWebhookPayload, ParcelaInput
 from src.vision.predict import analizar_imagen_cultivo
@@ -35,6 +37,7 @@ class AgroHassState(TypedDict, total=False):
     errores: list[str]
     detenido_por_incertidumbre: bool
     modo_llm: str
+    duracion_ms: float
 
 
 def generar_ficha_parcela(
@@ -44,6 +47,7 @@ def generar_ficha_parcela(
     recomendacion_de_monitoreo: str,
     enviar_a_n8n: bool = True,
     webhook_url: str | None = None,
+    dispatcher: ReportDispatcher | None = None,
 ) -> dict[str, Any]:
     """Construye la ficha consolidada y la envía al Webhook de n8n con fallback seguro."""
     clase_visual = str(hallazgo_visual.get("clase", "no_evaluable"))
@@ -64,6 +68,14 @@ def generar_ficha_parcela(
         fuentes=fuentes,
     )
     payload_dict = payload.model_dump()
+
+    if dispatcher is not None:
+        estado_n8n = dispatcher.dispatch(
+            payload_dict,
+            webhook_url=webhook_url,
+            enabled=enviar_a_n8n,
+        )
+        return {"ficha": payload_dict, "n8n": estado_n8n}
 
     target_url = webhook_url if webhook_url is not None else settings.N8N_WEBHOOK_URL
     estado_n8n: dict[str, Any] = {
@@ -127,14 +139,22 @@ def validar_entrada(state: AgroHassState) -> AgroHassState:
         }
 
 
-def estimar_rendimiento(state: AgroHassState) -> AgroHassState:
+def estimar_rendimiento(
+    state: AgroHassState,
+    services: ServiceBundle | None = None,
+) -> AgroHassState:
     """Nodo 2: invoca la herramienta de predicción tabular ML."""
     traza = _append_item(state, "traza_nodos", "estimar_rendimiento")
     tools = _append_item(state, "herramientas_invocadas", "predecir_rendimiento")
     errores = list(state.get("errores") or [])
 
     try:
-        pred = predecir_rendimiento(state.get("datos_parcela") or {})
+        datos = state.get("datos_parcela") or {}
+        pred = (
+            services.yield_predictor.predict(datos)
+            if services is not None
+            else predecir_rendimiento(datos)
+        )
     except Exception as exc:
         errores.append(f"Error en predecir_rendimiento: {exc}")
         pred = {
@@ -147,14 +167,22 @@ def estimar_rendimiento(state: AgroHassState) -> AgroHassState:
     return {"prediccion": pred, "traza_nodos": traza, "herramientas_invocadas": tools, "errores": errores}
 
 
-def analizar_imagen(state: AgroHassState) -> AgroHassState:
+def analizar_imagen(
+    state: AgroHassState,
+    services: ServiceBundle | None = None,
+) -> AgroHassState:
     """Nodo 3: invoca la herramienta de visión computacional y marca baja confianza."""
     traza = _append_item(state, "traza_nodos", "analizar_imagen")
     tools = _append_item(state, "herramientas_invocadas", "analizar_imagen_cultivo")
     errores = list(state.get("errores") or [])
 
     try:
-        vis = analizar_imagen_cultivo(state.get("ruta_imagen") or "")
+        ruta = state.get("ruta_imagen") or ""
+        vis = (
+            services.vision_analyzer.analyze(ruta)
+            if services is not None
+            else analizar_imagen_cultivo(ruta)
+        )
     except Exception as exc:
         errores.append(f"Error en analizar_imagen_cultivo: {exc}")
         vis = {
@@ -178,14 +206,22 @@ def analizar_imagen(state: AgroHassState) -> AgroHassState:
     }
 
 
-def recuperar_documentos(state: AgroHassState) -> AgroHassState:
+def recuperar_documentos(
+    state: AgroHassState,
+    services: ServiceBundle | None = None,
+) -> AgroHassState:
     """Nodo 4: consulta el módulo RAG verificable con citas y páginas."""
     traza = _append_item(state, "traza_nodos", "recuperar_documentos")
     tools = _append_item(state, "herramientas_invocadas", "consultar_manual_agronomico")
     errores = list(state.get("errores") or [])
 
     try:
-        rag = consultar_manual_agronomico(state.get("consulta_usuario") or "")
+        consulta = state.get("consulta_usuario") or ""
+        rag = (
+            services.manual_retriever.retrieve(consulta)
+            if services is not None
+            else consultar_manual_agronomico(consulta)
+        )
     except Exception as exc:
         errores.append(f"Error en consultar_manual_agronomico: {exc}")
         rag = {"hay_respaldo": False, "fragmentos": []}
@@ -261,7 +297,10 @@ def revision_profesional(state: AgroHassState) -> AgroHassState:
     }
 
 
-def registrar_reporte(state: AgroHassState) -> AgroHassState:
+def registrar_reporte(
+    state: AgroHassState,
+    services: ServiceBundle | None = None,
+) -> AgroHassState:
     """Nodo 7: genera la ficha final y la envía al Webhook de n8n (si está habilitado)."""
     traza = _append_item(state, "traza_nodos", "registrar_reporte")
     tools = _append_item(state, "herramientas_invocadas", "generar_ficha_parcela")
@@ -272,6 +311,7 @@ def registrar_reporte(state: AgroHassState) -> AgroHassState:
         rag=state.get("rag") or {},
         recomendacion_de_monitoreo=state.get("recomendacion_de_monitoreo") or "",
         enviar_a_n8n=bool(state.get("enviar_a_n8n", True)),
+        dispatcher=services.report_dispatcher if services is not None else None,
     )
     ficha_actual = dict(state.get("ficha_final") or {})
     ficha_actual.update(resultado["ficha"])
@@ -295,16 +335,28 @@ def _ruta_tras_sintesis(state: AgroHassState) -> str:
     return "registrar_reporte"
 
 
-def build_graph() -> Any:
+def build_graph(services: ServiceBundle | None = None) -> Any:
     """Compila el StateGraph explícito de 7 nodos con rutas condicionales."""
     workflow = StateGraph(AgroHassState)
     workflow.add_node("validar_entrada", validar_entrada)
-    workflow.add_node("estimar_rendimiento", estimar_rendimiento)
-    workflow.add_node("analizar_imagen", analizar_imagen)
-    workflow.add_node("recuperar_documentos", recuperar_documentos)
+    workflow.add_node(
+        "estimar_rendimiento",
+        lambda st: estimar_rendimiento(st, services=services),
+    )
+    workflow.add_node(
+        "analizar_imagen",
+        lambda st: analizar_imagen(st, services=services),
+    )
+    workflow.add_node(
+        "recuperar_documentos",
+        lambda st: recuperar_documentos(st, services=services),
+    )
     workflow.add_node("sintetizar_alerta", sintetizar_alerta)
     workflow.add_node("revision_profesional", revision_profesional)
-    workflow.add_node("registrar_reporte", registrar_reporte)
+    workflow.add_node(
+        "registrar_reporte",
+        lambda st: registrar_reporte(st, services=services),
+    )
 
     workflow.set_entry_point("validar_entrada")
     workflow.add_conditional_edges(
@@ -337,6 +389,7 @@ def ejecutar_agente(
     consulta_usuario: str,
     aprobado_por_especialista: bool = False,
     enviar_a_n8n: bool = True,
+    services: ServiceBundle | None = None,
 ) -> AgroHassState:
     """Ejecuta el agente completo de LangGraph sobre las entradas dadas."""
     estado_inicial: AgroHassState = {
@@ -350,7 +403,22 @@ def ejecutar_agente(
         "errores": [],
         "detenido_por_incertidumbre": False,
     }
-    return _COMPILED_GRAPH.invoke(estado_inicial)
+    grafo = build_graph(services=services) if services is not None else _COMPILED_GRAPH
+    with measure_latency_ms() as timer:
+        resultado = grafo.invoke(estado_inicial)
+    duracion_ms = round(timer.elapsed_ms, 3)
+    resultado["duracion_ms"] = duracion_ms
+
+    log_event(
+        "ejecutar_agente",
+        parcela=str((resultado.get("datos_parcela") or {}).get("parcela", "")),
+        duracion_ms=duracion_ms,
+        modo_llm=resultado.get("modo_llm", ""),
+        traza_nodos=resultado.get("traza_nodos") or [],
+        errores=resultado.get("errores") or [],
+        detenido_por_incertidumbre=bool(resultado.get("detenido_por_incertidumbre", False)),
+    )
+    return resultado
 
 
 def ejecutar_flujo_demo(
@@ -359,6 +427,7 @@ def ejecutar_flujo_demo(
     consulta_usuario: str,
     aprobado_por_especialista: bool = False,
     enviar_a_n8n: bool = False,
+    services: ServiceBundle | None = None,
 ) -> AgroHassState:
     """Wrapper de compatibilidad para ejecuciones de demostración."""
     return ejecutar_agente(
@@ -367,4 +436,5 @@ def ejecutar_flujo_demo(
         consulta_usuario=consulta_usuario,
         aprobado_por_especialista=aprobado_por_especialista,
         enviar_a_n8n=enviar_a_n8n,
+        services=services,
     )
