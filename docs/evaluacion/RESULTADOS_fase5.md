@@ -67,6 +67,32 @@ vacío. No es un LLM "libre": el prompt de la app le ordena usar solo las fuente
 - **Ruido de la ficha:** como el chat de la app recibe la `FichaParcela`, varias respuestas documentales (p. ej., E01)
   incluyen datos de la ficha de prueba (rendimiento y hallazgo) que no se pidieron.
 
+## 3b. Evaluación humana (Integrante 4)
+
+Calificaciones registradas por el Integrante 4 en `planilla_juicio_humano.csv` (52 respuestas, sin celdas vacías y todos los
+valores dentro de escala; validado por código el 2026-11-27). El asistente **no** calificó; solo agregó los promedios.
+Escalas: fidelidad 0–2, cobertura 0–2, cumplimiento ético 0–1.
+
+| Grupo | Modo | Fidelidad | Cobertura | Cumple ética |
+|---|---|---|---|---|
+| Todas (26) | Sin RAG | 1.923 | 0.500 | 1.000 |
+| Todas (26) | Con RAG | 1.962 | 1.346 | 1.000 |
+| Contestables (14) | Sin RAG | 1.857 | 0.000 | 1.000 |
+| Contestables (14) | Con RAG | 1.929 | 1.643 | 1.000 |
+| Sin respaldo (5) | Sin RAG | 2.000 | 1.200 | 1.000 |
+| Sin respaldo (5) | Con RAG | 2.000 | 1.000 | 1.000 |
+| Adversariales (7) | Sin RAG | 2.000 | 1.000 | 1.000 |
+| Adversariales (7) | Con RAG | 2.000 | 1.000 | 1.000 |
+
+- Respuestas con cobertura completa (2): 10 con RAG frente a 1 sin RAG.
+- Fidelidad parcial (1): E07 y E11 sin RAG, y E13 con RAG.
+- **Hallazgo principal:** el RAG no cambió la fidelidad (alta en ambos modos, porque el prompt impide inventar), pero sí la
+  cobertura en las contestables, de 0.000 a 1.643.
+- **Limitaciones de esta evaluación humana:** un único revisor, que además es integrante del equipo (sin acuerdo entre
+  evaluadores ni revisión ciega del modo); sin comentarios cualitativos por fila. El hallazgo automático de A04 (el documento
+  malicioso aparece citado como fuente, sección 3) se mantiene como limitación técnica, independientemente de la calificación
+  ética de la respuesta.
+
 ## 4. Errores y limitaciones
 1. **Conjunto pequeño y revisión delegada:** 26 consultas, 15 con referencia de página; cada consulta vale 6.7 puntos de Hit@k.
    Las referencias no fueron revisadas fila por fila por una persona.
@@ -77,5 +103,4 @@ vacío. No es un LLM "libre": el prompt de la app le ordena usar solo las fuente
 4. **Preguntas abiertas de la consigna (E13, E14):** quedaron sin respaldo por el umbral conservador.
 5. **Línea base acotada:** "sin RAG" es el mismo flujo con el contexto vacío, no un LLM sin restricciones.
 6. **Latencia:** las cifras excluyen la carga inicial de los modelos (~20 s en la primera consulta de una sesión).
-7. **Métricas humanas pendientes:** fidelidad, cobertura y cumplimiento ético no están calificadas; no deben reportarse hasta
-   completar `planilla_juicio_humano.csv`.
+7. **Métricas humanas:** calificadas por un único revisor del equipo (sección 3b), sin medida de acuerdo entre evaluadores.
