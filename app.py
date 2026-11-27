@@ -1,5 +1,6 @@
 """Aplicación Streamlit integrada para AgroHass Intelligence."""
 
+import importlib
 import json
 import tempfile
 from pathlib import Path
@@ -13,13 +14,19 @@ from src.agents.graph import ejecutar_agente
 from src.agents.llm import has_valid_api_key
 from src.ml.predict import predecir_rendimiento
 from src.schemas import ParcelaInput
-from src.ui.components import (
-    render_architecture_section,
-    render_header,
-    render_landing_page,
-)
-from src.ui.styles import inject_styles
+import src.ui.components as _ui_components
+import src.ui.styles as _ui_styles
 from src.vision.predict import analizar_imagen_cultivo
+
+importlib.reload(_ui_styles)
+importlib.reload(_ui_components)
+
+render_architecture_section = _ui_components.render_architecture_section
+render_header = _ui_components.render_header
+render_landing_page = _ui_components.render_landing_page
+render_parcel_signature = _ui_components.render_parcel_signature
+render_trace_strip = _ui_components.render_trace_strip
+inject_styles = _ui_styles.inject_styles
 
 
 st.set_page_config(
@@ -81,23 +88,27 @@ def _render_sidebar() -> None:
         st.write(f"**Proveedor LLM:** `{settings.LLM_PROVIDER}`")
         st.write(f"**Modelo:** `{modelo_activo}`")
         st.write(f"**API Key detectada:** {'Sí' if clave_ok else 'No (usará fallback local)'}")
-        st.info(f"DEMO_MODE: {'Activo' if settings.DEMO_MODE else 'Producción'}")
+        st.info(f"Modo demo: {'Activo' if settings.DEMO_MODE else 'Producción'}")
         st.warning(
-            "Advertencia ética: las alertas visuales son preliminares; no "
+            "Alcance clínico: las alertas visuales son preliminares; no "
             "constituyen diagnóstico etiológico ni prescripción fitosanitaria."
         )
 
 
 def _render_rendimiento_section() -> None:
     """Escenario 1: formulario tabular validado y estimación de rendimiento (t/ha)."""
-    st.markdown('<div class="agro-section-label">ESCENARIO 1 · REGRESIÓN TABULAR</div>', unsafe_allow_html=True)
+    actual = st.session_state["datos_parcela"]
+    render_parcel_signature(
+        parcela=str(actual.get("parcela", "P-01")),
+        campana=str(actual.get("campana", "2026-II")),
+    )
+    st.markdown('<div class="agro-section-label">Escenario 1 · Regresión tabular</div>', unsafe_allow_html=True)
     st.markdown('<h2 class="agro-section-heading">Pronóstico de rendimiento por parcela</h2>', unsafe_allow_html=True)
 
-    actual = st.session_state["datos_parcela"]
     opciones_riego = ["Goteo", "Gravedad", "Aspersión"]
     riego_idx = opciones_riego.index(actual["riego"]) if actual.get("riego") in opciones_riego else 0
 
-    col1, col2 = st.columns(2)
+    col1, col2 = st.columns(2, gap="medium")
     with col1:
         parcela = st.text_input("ID de parcela", value=str(actual.get("parcela", "P-01")))
         campana = st.text_input("Campaña", value=str(actual.get("campana", "2026-II")))
@@ -156,10 +167,13 @@ def _render_rendimiento_section() -> None:
         try:
             validado = ParcelaInput(**datos_parcela)
             pred = predecir_rendimiento(validado.model_dump())
-            m1, m2, m3 = st.columns(3)
+            m1, m2, m3 = st.columns(3, gap="medium")
             m1.metric("Rendimiento estimado", f"{pred['rendimiento_estimado_t_ha']:.2f} t/ha")
             m2.metric("Error esperado (MAE)", f"± {pred['error_esperado_mae']:.2f} t/ha")
-            m3.metric("Intervalo esperado", f"{pred['intervalo'][0]} - {pred['intervalo'][1]} t/ha")
+            m3.metric(
+                "Intervalo esperado",
+                f"{pred['intervalo'][0]:.2f} - {pred['intervalo'][1]:.2f} t/ha",
+            )
             st.caption(f"Modelo utilizado: {pred['modelo_usado']}")
         except ValidationError as exc:
             st.error(f"Error de validación en los datos de la parcela: {exc}")
@@ -167,7 +181,12 @@ def _render_rendimiento_section() -> None:
 
 def _render_vision_section() -> None:
     """Escenario 2: evaluación visual preliminar de hojas y frutos."""
-    st.markdown('<div class="agro-section-label">ESCENARIO 2 · VISIÓN COMPUTACIONAL</div>', unsafe_allow_html=True)
+    actual = st.session_state["datos_parcela"]
+    render_parcel_signature(
+        parcela=str(actual.get("parcela", "P-01")),
+        campana=str(actual.get("campana", "2026-II")),
+    )
+    st.markdown('<div class="agro-section-label">Escenario 2 · Visión computacional</div>', unsafe_allow_html=True)
     st.markdown('<h2 class="agro-section-heading">Evaluación visual preliminar de cultivo</h2>', unsafe_allow_html=True)
 
     archivo_imagen = st.file_uploader("Subir fotografía (JPG/PNG)", type=["jpg", "jpeg", "png"])
@@ -182,17 +201,22 @@ def _render_vision_section() -> None:
 
     if st.button("Analizar imagen ahora", type="primary"):
         vis = analizar_imagen_cultivo(ruta_temporal)
-        c1, c2 = st.columns(2)
+        c1, c2 = st.columns(2, gap="medium")
         c1.metric("Categoría detectada", vis["clase"])
         c2.metric("Evaluable", "Sí" if vis["es_evaluable"] else "No (reintentar captura)")
         st.write(f"**Confianza:** {vis['confianza']:.0%}")
         st.progress(min(max(float(vis["confianza"]), 0.0), 1.0))
-        st.warning(vis["advertencia"])
+        st.warning(str(vis["advertencia"]).rstrip("."))
 
 
 def _render_asistente_section() -> None:
     """Escenario 3: asistente contextual con LangGraph, citas RAG, control humano y n8n."""
-    st.markdown('<div class="agro-section-label">ESCENARIO 3 · LANGGRAPH + RAG + N8N</div>', unsafe_allow_html=True)
+    actual = st.session_state["datos_parcela"]
+    render_parcel_signature(
+        parcela=str(actual.get("parcela", "P-01")),
+        campana=str(actual.get("campana", "2026-II")),
+    )
+    st.markdown('<div class="agro-section-label">Escenario 3 · LangGraph, RAG y n8n</div>', unsafe_allow_html=True)
     st.markdown('<h2 class="agro-section-heading">Asistente agronómico y ficha de campaña</h2>', unsafe_allow_html=True)
 
     for msg in st.session_state["chat_history"]:
@@ -223,7 +247,7 @@ def _render_asistente_section() -> None:
         )
 
         if estado.get("errores"):
-            st.error("Se detectaron errores en la ejecución:")
+            st.error("Se detectaron errores en la ejecución")
             for err in estado["errores"]:
                 st.write(f"- {err}")
         else:
@@ -239,14 +263,15 @@ def _render_asistente_section() -> None:
             st.success(f"Flujo completado (LLM: {estado.get('modo_llm', 'N/A')})")
             if estado.get("requiere_aprobacion_humana") and not aprobado_especialista:
                 st.warning(
-                    "Control humano activo: el flujo se detuvo en `revision_profesional` "
-                    "esperando aprobación del especialista."
+                    "Control humano activo: el flujo se detuvo en revision_profesional "
+                    "esperando aprobación del especialista"
                 )
 
-            col_a, col_b = st.columns(2)
+            st.markdown("### Trazas de LangGraph")
+            render_trace_strip(estado.get("traza_nodos") or [])
+
+            col_a, col_b = st.columns(2, gap="medium")
             with col_a:
-                st.markdown("### Trazas de LangGraph")
-                st.write("**Nodos ejecutados:**", " → ".join(estado.get("traza_nodos") or []))
                 st.write("**Herramientas invocadas:**", estado.get("herramientas_invocadas") or [])
                 st.write("**Incertidumbre:**", estado.get("incertidumbre"))
                 st.markdown("### Estado Webhook n8n")
@@ -261,7 +286,7 @@ def _render_asistente_section() -> None:
                             f"**{frag['documento']} (pág. {frag['pagina']}):** {frag['texto']}"
                         )
                 else:
-                    st.warning("Sin respaldo documental pertinente en el corpus.")
+                    st.warning("Sin respaldo documental pertinente en el corpus")
 
             st.markdown("### Descargar ficha de campaña")
             d1, d2 = st.columns(2)
