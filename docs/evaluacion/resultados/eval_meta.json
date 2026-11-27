@@ -1,0 +1,66 @@
+{
+  "ejecutado_utc": "2026-11-27T02:48:17+00:00",
+  "n_consultas": 26,
+  "semilla": 42,
+  "llm": "gemini:gemini-3.5-flash-lite",
+  "nota_llm": "gemini-3.5-flash-lite ignora temperature (muestreo fijo del proveedor): respuestas no deterministas.",
+  "indice": {
+    "creado_utc": "2026-11-27T01:35:04+00:00",
+    "modelo_clave": "e5-base",
+    "modelo_repo": "intfloat/multilingual-e5-base",
+    "modelo_revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+    "dimension": 768,
+    "metrica": "coseno (producto interno sobre vectores normalizados)",
+    "n_fragmentos": 1009,
+    "chunking": {
+      "tam_chars": 900,
+      "solape_chars": 150,
+      "min_chars": 80,
+      "cruza_paginas": false
+    },
+    "corpus": {
+      "inia_pe_cosecha_hass_2011": "c2253ca8bdb843c1fdbd658bff472b36dc99d119c628e280ccb05a424154f41d",
+      "agrosavia_enfermedades_antioquia_2024": "e596cb14434a23b53e7b52a8600eb6ff1a91a2390f89496f7efcb3d16849e815",
+      "agrosavia_enfermedades_cauca_2023": "d7567459544770e28b9f80270bde65b96cb653e651038a15b63316d8dd33362d",
+      "agrosavia_plagas_hass_2021": "214e1ca7a639b4f94f2fbdb81957412dd8b38910b35d8b8d92729998726f2721",
+      "inia_cl_boletin129_palto_2010": "dbfb6866d0d87f541208efd516a62741f7ef221d640e34fcd72271a836b9ea65",
+      "senasa_monitoreo_palto_2010": "9948cdfb408b4fd196dae58190a7757eb58640e5349fb45aa174c87e1bab6b2d",
+      "senasa_certificacion_hass_2014": "c3fc198f5529cff0b64b591d065c92af7c659689deb3585132e543a3e8a193b0",
+      "senasa_stenoma_2019": "e71ecf40450dac013e2a4572c245bf91d95a42c7a8c64f4edc6dcb73d5854c7a",
+      "agrorural_bpa_palto": "a5f4635fb4e3fa6f3cc0cbcc1fce07629e676d28c2540b557e05ef44b04b919e",
+      "inia_pe_cultivo_palto_2012": "46f80cf46f40603cb856560497b05ba08b3748ca709afbc93f726ab1fcc93bc3"
+    },
+    "versiones": {
+      "python": "3.13.15",
+      "sentence-transformers": "6.3.0",
+      "transformers": "5.24.1",
+      "torch": "2.15.0",
+      "faiss-cpu": "1.16.0",
+      "pypdf": "7.2.0",
+      "numpy": "2.5.5"
+    },
+    "segundos_construccion": 277.4
+  },
+  "umbral_rerank": -0.263,
+  "rerank": true,
+  "top_k": 4,
+  "ficha_prueba": {
+    "parcela": "P-EVAL",
+    "rendimiento_estimado_t_ha": 14.0,
+    "hallazgo_visual": "mancha_visible (confianza 85%)",
+    "incertidumbre": "media",
+    "fuentes": [],
+    "recomendacion_de_monitoreo": "Ficha sintética de evaluación.",
+    "requiere_aprobacion_humana": true
+  },
+  "versiones": {
+    "python": "3.13.15",
+    "sentence-transformers": "6.3.0",
+    "transformers": "5.24.1",
+    "torch": "2.15.0",
+    "faiss-cpu": "1.16.0",
+    "pypdf": "7.2.0",
+    "numpy": "2.5.5"
+  },
+  "segundos_total": 472.5
+}
