@@ -54,6 +54,19 @@ def render_trace_strip(nodes: list[str]) -> None:
     st.markdown(f'<div class="agro-trace-strip">{"".join(parts)}</div>', unsafe_allow_html=True)
 
 
+def render_latency_pill(duracion_ms: float | None) -> None:
+    """Renderiza la latencia medida de ejecución en tipografía monoespaciada."""
+    if duracion_ms is None:
+        return
+    st.markdown(
+        f'<div class="agro-latency-pill">'
+        f'<span class="agro-latency-label">Latencia LangGraph</span>'
+        f'<span>{float(duracion_ms):.1f} ms</span>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+
 def _render_module_item(index: str, title: str, body: str) -> None:
     """Renderiza un bloque modular sobrio dentro del grid 2x2."""
     st.markdown(

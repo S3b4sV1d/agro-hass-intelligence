@@ -591,6 +591,35 @@ def inject_styles() -> None:
         [data-testid="stProgress"] > div > div > div > div {{
             background-color: {OLIVE} !important;
         }}
+
+        [data-testid="stChatMessage"] {{
+            background-color: {CARD_BG} !important;
+            border: 1px solid {HAIRLINE} !important;
+            border-radius: 12px !important;
+            padding: 12px 16px !important;
+            margin-bottom: 8px !important;
+        }}
+
+        .agro-latency-pill {{
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            font-weight: 500;
+            color: {INK_PRIMARY};
+            background-color: {CARD_BG};
+            border: 1px solid {HAIRLINE_STRONG};
+            border-radius: 999px;
+            padding: 4px 12px;
+            margin: 4px 0 12px 0;
+            font-variant-numeric: tabular-nums;
+        }}
+
+        .agro-latency-label {{
+            color: {INK_SECONDARY};
+            font-weight: 400;
+        }}
         </style>
         """,
         unsafe_allow_html=True,

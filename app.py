@@ -9,21 +9,37 @@ from typing import Any
 from pydantic import ValidationError
 import streamlit as st
 
-from configs import settings
-from src.agents.graph import ejecutar_agente
-from src.agents.llm import has_valid_api_key
+import configs.settings as settings
+import src.observability as _observability
+import src.ports as _ports
+import src.schemas as _schemas
+import src.agents.llm as _agents_llm
+import src.agents.graph as _agents_graph
 from src.ml.predict import predecir_rendimiento
-from src.schemas import ParcelaInput
 import src.ui.components as _ui_components
 import src.ui.styles as _ui_styles
 from src.vision.predict import analizar_imagen_cultivo
 
-importlib.reload(_ui_styles)
-importlib.reload(_ui_components)
+for _mod in (
+    settings,
+    _schemas,
+    _observability,
+    _ports,
+    _agents_llm,
+    _agents_graph,
+    _ui_styles,
+    _ui_components,
+):
+    importlib.reload(_mod)
 
+ParcelaInput = _schemas.ParcelaInput
+has_valid_api_key = _agents_llm.has_valid_api_key
+responder_seguimiento = _agents_llm.responder_seguimiento
+ejecutar_agente = _agents_graph.ejecutar_agente
 render_architecture_section = _ui_components.render_architecture_section
 render_header = _ui_components.render_header
 render_landing_page = _ui_components.render_landing_page
+render_latency_pill = _ui_components.render_latency_pill
 render_parcel_signature = _ui_components.render_parcel_signature
 render_trace_strip = _ui_components.render_trace_strip
 inject_styles = _ui_styles.inject_styles
@@ -51,6 +67,7 @@ _DEFAULT_PARCELA: dict[str, Any] = {
 st.session_state.setdefault("datos_parcela", _DEFAULT_PARCELA.copy())
 st.session_state.setdefault("ruta_imagen", "demo_hoja.jpg")
 st.session_state.setdefault("chat_history", [])
+st.session_state.setdefault("ultimo_estado", None)
 
 
 def _formatear_reporte_markdown(estado: dict[str, Any]) -> str:
@@ -60,6 +77,12 @@ def _formatear_reporte_markdown(estado: dict[str, Any]) -> str:
     fuentes_txt = "\n".join(f"- {f}" for f in fuentes) if fuentes else "- Sin respaldo documental"
     traza = " -> ".join(estado.get("traza_nodos") or [])
     tools = ", ".join(estado.get("herramientas_invocadas") or [])
+    duracion_ms = estado.get("duracion_ms")
+    latencia_linea = (
+        f"- **Latencia total:** {float(duracion_ms):.1f} ms\n"
+        if duracion_ms is not None
+        else ""
+    )
 
     return (
         f"# Ficha de Campaña — Parcela {ficha.get('parcela', 'N/A')}\n\n"
@@ -67,7 +90,8 @@ def _formatear_reporte_markdown(estado: dict[str, Any]) -> str:
         f"- **Hallazgo visual:** {ficha.get('hallazgo_visual', 'N/A')}\n"
         f"- **Incertidumbre:** {estado.get('incertidumbre', 'N/A')}\n"
         f"- **Requiere aprobación humana:** {estado.get('requiere_aprobacion_humana', True)}\n"
-        f"- **Modo LLM:** {estado.get('modo_llm', 'N/A')}\n\n"
+        f"- **Modo LLM:** {estado.get('modo_llm', 'N/A')}\n"
+        f"{latencia_linea}\n"
         f"## Recomendación de monitoreo\n"
         f"{ficha.get('recomendacion_de_monitoreo', '')}\n\n"
         f"## Fuentes documentales (RAG)\n{fuentes_txt}\n\n"
@@ -209,6 +233,74 @@ def _render_vision_section() -> None:
         st.warning(str(vis["advertencia"]).rstrip("."))
 
 
+def _formatear_respuesta_seguimiento(resp: dict[str, Any]) -> str:
+    """Formatea la respuesta de seguimiento con sus preguntas aclaratorias y fuentes."""
+    partes = [str(resp.get("respuesta") or "").strip()]
+    preguntas = resp.get("preguntas_clarificacion") or []
+    if preguntas:
+        bullets = "\n".join(f"- {p}" for p in preguntas)
+        partes.append(f"**Preguntas para precisar:**\n{bullets}")
+    fuentes = resp.get("fuentes") or []
+    if fuentes:
+        partes.append(f"**Fuentes:** {', '.join(fuentes)}")
+    return "\n\n".join(p for p in partes if p)
+
+
+def _render_asistente_resultado(estado: dict[str, Any], aprobado_especialista: bool) -> None:
+    """Renderiza el resultado persistido de LangGraph, latencia, citas y descargas."""
+    ficha = estado.get("ficha_final") or {}
+    duracion_ms = estado.get("duracion_ms")
+    latencia_txt = f"{float(duracion_ms):.1f} ms" if duracion_ms is not None else "N/A"
+
+    st.success(
+        f"Flujo completado (LLM: {estado.get('modo_llm', 'N/A')} · Latencia: {latencia_txt})"
+    )
+    render_latency_pill(duracion_ms)
+
+    if estado.get("requiere_aprobacion_humana") and not aprobado_especialista:
+        st.warning(
+            "Control humano activo: el flujo se detuvo en revision_profesional "
+            "esperando aprobación del especialista"
+        )
+
+    st.markdown("### Trazas de LangGraph")
+    render_trace_strip(estado.get("traza_nodos") or [])
+
+    col_a, col_b = st.columns(2, gap="medium")
+    with col_a:
+        st.write("**Herramientas invocadas:**", estado.get("herramientas_invocadas") or [])
+        st.write("**Incertidumbre:**", estado.get("incertidumbre"))
+        st.write("**Latencia medida:**", latencia_txt)
+        st.markdown("### Estado Webhook n8n")
+        st.json(estado.get("estado_n8n") or {})
+
+    with col_b:
+        st.markdown("### Citas documentales (RAG)")
+        rag = estado.get("rag") or {}
+        if rag.get("hay_respaldo") and rag.get("fragmentos"):
+            for frag in rag["fragmentos"]:
+                st.info(
+                    f"**{frag['documento']} (pág. {frag['pagina']}):** {frag['texto']}"
+                )
+        else:
+            st.warning("Sin respaldo documental pertinente en el corpus")
+
+    st.markdown("### Descargar ficha de campaña")
+    d1, d2 = st.columns(2)
+    d1.download_button(
+        label="Descargar reporte (.md)",
+        data=_formatear_reporte_markdown(estado),
+        file_name=f"ficha_{ficha.get('parcela', 'parcela')}.md",
+        mime="text/markdown",
+    )
+    d2.download_button(
+        label="Descargar ficha (.json)",
+        data=json.dumps(ficha, indent=2, ensure_ascii=False),
+        file_name=f"ficha_{ficha.get('parcela', 'parcela')}.json",
+        mime="application/json",
+    )
+
+
 def _render_asistente_section() -> None:
     """Escenario 3: asistente contextual con LangGraph, citas RAG, control humano y n8n."""
     actual = st.session_state["datos_parcela"]
@@ -218,10 +310,6 @@ def _render_asistente_section() -> None:
     )
     st.markdown('<div class="agro-section-label">Escenario 3 · LangGraph, RAG y n8n</div>', unsafe_allow_html=True)
     st.markdown('<h2 class="agro-section-heading">Asistente agronómico y ficha de campaña</h2>', unsafe_allow_html=True)
-
-    for msg in st.session_state["chat_history"]:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
 
     col_ctl1, col_ctl2 = st.columns(2)
     with col_ctl1:
@@ -245,12 +333,8 @@ def _render_asistente_section() -> None:
             aprobado_por_especialista=aprobado_especialista,
             enviar_a_n8n=enviar_n8n,
         )
-
-        if estado.get("errores"):
-            st.error("Se detectaron errores en la ejecución")
-            for err in estado["errores"]:
-                st.write(f"- {err}")
-        else:
+        st.session_state["ultimo_estado"] = estado
+        if not estado.get("errores"):
             ficha = estado.get("ficha_final") or {}
             st.session_state["chat_history"].append({"role": "user", "content": consulta})
             st.session_state["chat_history"].append(
@@ -260,48 +344,46 @@ def _render_asistente_section() -> None:
                 }
             )
 
-            st.success(f"Flujo completado (LLM: {estado.get('modo_llm', 'N/A')})")
-            if estado.get("requiere_aprobacion_humana") and not aprobado_especialista:
-                st.warning(
-                    "Control humano activo: el flujo se detuvo en revision_profesional "
-                    "esperando aprobación del especialista"
-                )
+    ultimo_estado = st.session_state.get("ultimo_estado")
+    if not ultimo_estado:
+        return
 
-            st.markdown("### Trazas de LangGraph")
-            render_trace_strip(estado.get("traza_nodos") or [])
+    if ultimo_estado.get("errores"):
+        st.error("Se detectaron errores en la ejecución")
+        for err in ultimo_estado["errores"]:
+            st.write(f"- {err}")
+        return
 
-            col_a, col_b = st.columns(2, gap="medium")
-            with col_a:
-                st.write("**Herramientas invocadas:**", estado.get("herramientas_invocadas") or [])
-                st.write("**Incertidumbre:**", estado.get("incertidumbre"))
-                st.markdown("### Estado Webhook n8n")
-                st.json(estado.get("estado_n8n") or {})
+    _render_asistente_resultado(ultimo_estado, aprobado_especialista)
 
-            with col_b:
-                st.markdown("### Citas documentales (RAG)")
-                rag = estado.get("rag") or {}
-                if rag.get("hay_respaldo") and rag.get("fragmentos"):
-                    for frag in rag["fragmentos"]:
-                        st.info(
-                            f"**{frag['documento']} (pág. {frag['pagina']}):** {frag['texto']}"
-                        )
-                else:
-                    st.warning("Sin respaldo documental pertinente en el corpus")
+    st.markdown("### Chat de seguimiento contextual")
+    for msg in st.session_state["chat_history"]:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
 
-            st.markdown("### Descargar ficha de campaña")
-            d1, d2 = st.columns(2)
-            d1.download_button(
-                label="Descargar reporte (.md)",
-                data=_formatear_reporte_markdown(estado),
-                file_name=f"ficha_{ficha.get('parcela', 'parcela')}.md",
-                mime="text/markdown",
-            )
-            d2.download_button(
-                label="Descargar ficha (.json)",
-                data=json.dumps(ficha, indent=2, ensure_ascii=False),
-                file_name=f"ficha_{ficha.get('parcela', 'parcela')}.json",
-                mime="application/json",
-            )
+    with st.form("followup_form", clear_on_submit=True):
+        pregunta_seguimiento = st.text_input(
+            "Pregunta de seguimiento sobre la ficha o los manuales",
+            placeholder="Ej. ¿Qué fuentes respaldan el muestreo foliar o qué datos faltan?",
+        )
+        enviar_seguimiento = st.form_submit_button("Consultar seguimiento", type="secondary")
+
+    if enviar_seguimiento and pregunta_seguimiento.strip():
+        pregunta_limpia = pregunta_seguimiento.strip()
+        resp = responder_seguimiento(
+            ficha_final=ultimo_estado.get("ficha_final") or {},
+            rag=ultimo_estado.get("rag") or {},
+            historial=st.session_state["chat_history"],
+            pregunta=pregunta_limpia,
+        )
+        st.session_state["chat_history"].append({"role": "user", "content": pregunta_limpia})
+        st.session_state["chat_history"].append(
+            {
+                "role": "assistant",
+                "content": _formatear_respuesta_seguimiento(resp),
+            }
+        )
+        st.rerun()
 
 
 inject_styles()
