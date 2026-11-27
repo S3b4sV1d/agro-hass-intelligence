@@ -1,4 +1,4 @@
-"""Aplicación Streamlit integrada para los 3 escenarios de feria de AgroHass Intelligence."""
+"""Aplicación Streamlit integrada para AgroHass Intelligence."""
 
 import json
 import tempfile
@@ -13,15 +13,37 @@ from src.agents.graph import ejecutar_agente
 from src.agents.llm import has_valid_api_key
 from src.ml.predict import predecir_rendimiento
 from src.schemas import ParcelaInput
+from src.ui.components import (
+    render_architecture_section,
+    render_header,
+    render_landing_page,
+)
+from src.ui.styles import inject_styles
 from src.vision.predict import analizar_imagen_cultivo
 
 
-st.set_page_config(page_title="AgroHass Intelligence", layout="wide")
-st.title("AgroHass Intelligence")
-st.caption("Sistema multimodal para pronóstico de rendimiento y evaluación visual de palta Hass")
+st.set_page_config(
+    page_title="AgroHass Intelligence",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 
-if "chat_history" not in st.session_state:
-    st.session_state["chat_history"] = []
+_DEFAULT_PARCELA: dict[str, Any] = {
+    "parcela": "P-01",
+    "campana": "2026-II",
+    "variedad": "Hass",
+    "edad_cultivo_anios": 6.0,
+    "area_ha": 4.5,
+    "temperatura_media_c": 21.5,
+    "precipitacion_mm": 120.0,
+    "riego": "Goteo",
+    "fertilizacion": "NPK estándar",
+    "rendimiento_previo_t_ha": 14.8,
+}
+
+st.session_state.setdefault("datos_parcela", _DEFAULT_PARCELA.copy())
+st.session_state.setdefault("ruta_imagen", "demo_hoja.jpg")
+st.session_state.setdefault("chat_history", [])
 
 
 def _formatear_reporte_markdown(estado: dict[str, Any]) -> str:
@@ -48,45 +70,72 @@ def _formatear_reporte_markdown(estado: dict[str, Any]) -> str:
     )
 
 
-with st.sidebar:
-    st.header("Configuración e IA")
-    modelo_activo = (
-        settings.GEMINI_MODEL if settings.LLM_PROVIDER == "gemini" else settings.OPENAI_MODEL
-    )
-    clave_ok = has_valid_api_key(settings.LLM_PROVIDER)
-    st.write(f"**Proveedor LLM:** `{settings.LLM_PROVIDER}`")
-    st.write(f"**Modelo:** `{modelo_activo}`")
-    st.write(f"**API Key detectada:** {'Sí' if clave_ok else 'No (usará fallback local)'}")
-    st.info(f"DEMO_MODE: {'Activo' if settings.DEMO_MODE else 'Producción'}")
-    st.warning(
-        "Advertencia ética: las alertas visuales son preliminares; no "
-        "constituyen diagnóstico etiológico ni prescripción fitosanitaria."
-    )
+def _render_sidebar() -> None:
+    """Renderiza el panel lateral colapsable con el estado del proveedor y reglas éticas."""
+    with st.sidebar:
+        st.header("Configuración e IA")
+        modelo_activo = (
+            settings.GEMINI_MODEL if settings.LLM_PROVIDER == "gemini" else settings.OPENAI_MODEL
+        )
+        clave_ok = has_valid_api_key(settings.LLM_PROVIDER)
+        st.write(f"**Proveedor LLM:** `{settings.LLM_PROVIDER}`")
+        st.write(f"**Modelo:** `{modelo_activo}`")
+        st.write(f"**API Key detectada:** {'Sí' if clave_ok else 'No (usará fallback local)'}")
+        st.info(f"DEMO_MODE: {'Activo' if settings.DEMO_MODE else 'Producción'}")
+        st.warning(
+            "Advertencia ética: las alertas visuales son preliminares; no "
+            "constituyen diagnóstico etiológico ni prescripción fitosanitaria."
+        )
 
 
-tab_esc1, tab_esc2, tab_esc3 = st.tabs(
-    [
-        "Escenario 1: Rendimiento de parcela",
-        "Escenario 2: Evaluación visual",
-        "Escenario 3: Asistente, RAG y Ficha n8n",
-    ]
-)
+def _render_rendimiento_section() -> None:
+    """Escenario 1: formulario tabular validado y estimación de rendimiento (t/ha)."""
+    st.markdown('<div class="agro-section-label">ESCENARIO 1 · REGRESIÓN TABULAR</div>', unsafe_allow_html=True)
+    st.markdown('<h2 class="agro-section-heading">Pronóstico de rendimiento por parcela</h2>', unsafe_allow_html=True)
 
-with tab_esc1:
-    st.subheader("Datos tabulares de parcela")
+    actual = st.session_state["datos_parcela"]
+    opciones_riego = ["Goteo", "Gravedad", "Aspersión"]
+    riego_idx = opciones_riego.index(actual["riego"]) if actual.get("riego") in opciones_riego else 0
+
     col1, col2 = st.columns(2)
     with col1:
-        parcela = st.text_input("ID de parcela", value="P-01")
-        campana = st.text_input("Campaña", value="2026-II")
-        edad = st.number_input("Edad del cultivo (años)", min_value=0.0, max_value=80.0, value=6.0)
-        area = st.number_input("Área (ha)", min_value=0.0, max_value=5000.0, value=4.5)
-        fertilizacion = st.text_input("Esquema de fertilización", value="NPK estándar")
+        parcela = st.text_input("ID de parcela", value=str(actual.get("parcela", "P-01")))
+        campana = st.text_input("Campaña", value=str(actual.get("campana", "2026-II")))
+        edad = st.number_input(
+            "Edad del cultivo (años)",
+            min_value=0.0,
+            max_value=80.0,
+            value=float(actual.get("edad_cultivo_anios", 6.0)),
+        )
+        area = st.number_input(
+            "Área (ha)",
+            min_value=0.0,
+            max_value=5000.0,
+            value=float(actual.get("area_ha", 4.5)),
+        )
+        fertilizacion = st.text_input(
+            "Esquema de fertilización",
+            value=str(actual.get("fertilizacion", "NPK estándar")),
+        )
     with col2:
-        temp = st.number_input("Temperatura media (°C)", min_value=-5.0, max_value=50.0, value=21.5)
-        precip = st.number_input("Precipitación (mm)", min_value=0.0, max_value=10000.0, value=120.0)
-        riego = st.selectbox("Tipo de riego", ["Goteo", "Gravedad", "Aspersión"])
+        temp = st.number_input(
+            "Temperatura media (°C)",
+            min_value=-5.0,
+            max_value=50.0,
+            value=float(actual.get("temperatura_media_c", 21.5)),
+        )
+        precip = st.number_input(
+            "Precipitación (mm)",
+            min_value=0.0,
+            max_value=10000.0,
+            value=float(actual.get("precipitacion_mm", 120.0)),
+        )
+        riego = st.selectbox("Tipo de riego", opciones_riego, index=riego_idx)
         rend_previo = st.number_input(
-            "Rendimiento previo (t/ha)", min_value=0.0, max_value=60.0, value=14.8
+            "Rendimiento previo (t/ha)",
+            min_value=0.0,
+            max_value=60.0,
+            value=float(actual.get("rendimiento_previo_t_ha", 14.8)),
         )
 
     datos_parcela = {
@@ -103,7 +152,7 @@ with tab_esc1:
     }
     st.session_state["datos_parcela"] = datos_parcela
 
-    if st.button("Estimar rendimiento de parcela"):
+    if st.button("Estimar rendimiento de parcela", type="primary"):
         try:
             validado = ParcelaInput(**datos_parcela)
             pred = predecir_rendimiento(validado.model_dump())
@@ -115,19 +164,23 @@ with tab_esc1:
         except ValidationError as exc:
             st.error(f"Error de validación en los datos de la parcela: {exc}")
 
-with tab_esc2:
-    st.subheader("Carga de imagen de hoja o fruto")
+
+def _render_vision_section() -> None:
+    """Escenario 2: evaluación visual preliminar de hojas y frutos."""
+    st.markdown('<div class="agro-section-label">ESCENARIO 2 · VISIÓN COMPUTACIONAL</div>', unsafe_allow_html=True)
+    st.markdown('<h2 class="agro-section-heading">Evaluación visual preliminar de cultivo</h2>', unsafe_allow_html=True)
+
     archivo_imagen = st.file_uploader("Subir fotografía (JPG/PNG)", type=["jpg", "jpeg", "png"])
     ruta_temporal = st.session_state.get("ruta_imagen", "demo_hoja.jpg")
 
     if archivo_imagen is not None:
-        st.image(archivo_imagen, caption="Imagen cargada", width=320)
+        st.image(archivo_imagen, caption="Imagen cargada", width=340)
         tmp = Path(tempfile.gettempdir()) / archivo_imagen.name
         tmp.write_bytes(archivo_imagen.getvalue())
         ruta_temporal = str(tmp)
     st.session_state["ruta_imagen"] = ruta_temporal
 
-    if st.button("Analizar imagen ahora"):
+    if st.button("Analizar imagen ahora", type="primary"):
         vis = analizar_imagen_cultivo(ruta_temporal)
         c1, c2 = st.columns(2)
         c1.metric("Categoría detectada", vis["clase"])
@@ -136,8 +189,11 @@ with tab_esc2:
         st.progress(min(max(float(vis["confianza"]), 0.0), 1.0))
         st.warning(vis["advertencia"])
 
-with tab_esc3:
-    st.subheader("Asistente agronómico con LangGraph, RAG y n8n")
+
+def _render_asistente_section() -> None:
+    """Escenario 3: asistente contextual con LangGraph, citas RAG, control humano y n8n."""
+    st.markdown('<div class="agro-section-label">ESCENARIO 3 · LANGGRAPH + RAG + N8N</div>', unsafe_allow_html=True)
+    st.markdown('<h2 class="agro-section-heading">Asistente agronómico y ficha de campaña</h2>', unsafe_allow_html=True)
 
     for msg in st.session_state["chat_history"]:
         with st.chat_message(msg["role"]):
@@ -157,7 +213,7 @@ with tab_esc3:
         value="¿Qué inspección adicional corresponde ante manchas foliares observadas?",
     )
 
-    if st.button("Ejecutar análisis integrado (LangGraph)"):
+    if st.button("Ejecutar análisis integrado (LangGraph)", type="primary"):
         estado = ejecutar_agente(
             datos_parcela=st.session_state.get("datos_parcela", {}),
             ruta_imagen=st.session_state.get("ruta_imagen", "demo_hoja.jpg"),
@@ -221,3 +277,19 @@ with tab_esc3:
                 file_name=f"ficha_{ficha.get('parcela', 'parcela')}.json",
                 mime="application/json",
             )
+
+
+inject_styles()
+_render_sidebar()
+active_section = render_header()
+
+if active_section == "Inicio":
+    render_landing_page()
+elif active_section == "Rendimiento":
+    _render_rendimiento_section()
+elif active_section == "Visión":
+    _render_vision_section()
+elif active_section == "Asistente y RAG":
+    _render_asistente_section()
+else:
+    render_architecture_section()
