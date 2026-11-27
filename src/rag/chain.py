@@ -16,6 +16,7 @@ Este módulo añade:
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import logging
@@ -78,6 +79,26 @@ def verificar_citas(texto: str, fragmentos: list[dict[str, Any]]) -> tuple[list[
         etiqueta = f"{archivo} p.{pagina}"
         (validas if (archivo, pagina) in recuperadas else invalidas).append(etiqueta)
     return validas, invalidas
+
+
+def normalizar_contenido(respuesta: str) -> str:
+    """Convierte la repr de bloques de contenido (Gemini 3.x) en texto plano.
+
+    ``llm.responder_seguimiento`` hace ``str(msg.content)``; con Gemini 3.x ``content`` es una
+    lista de bloques ``{'type': 'text', 'text': ..., 'extras': {...}}`` y el resultado es su repr.
+    Se interpreta con ``ast.literal_eval`` (solo literales, no ejecuta código) y se unen los textos.
+    """
+    texto = (respuesta or "").strip()
+    if not (texto.startswith("[") and "'type'" in texto[:40]):
+        return texto
+    try:
+        bloques = ast.literal_eval(texto)
+    except (ValueError, SyntaxError):
+        return texto
+    if not isinstance(bloques, list):
+        return texto
+    partes = [str(b.get("text", "")) for b in bloques if isinstance(b, dict) and b.get("type") == "text"]
+    return "\n".join(p for p in partes if p).strip() or texto
 
 
 # --------------------------------------------------------------------------- caché y reintentos
@@ -175,7 +196,7 @@ def responder_pregunta(
     if salida.get("modo_llm") == MODO_FALLO_API:
         advertencias.append("El LLM no respondió tras los reintentos; se usó la respuesta determinista.")
 
-    respuesta = str(salida.get("respuesta", ""))
+    respuesta = normalizar_contenido(str(salida.get("respuesta", "")))
     validas, invalidas = verificar_citas(respuesta, rag.get("fragmentos", []))
     if invalidas:
         advertencias.append(

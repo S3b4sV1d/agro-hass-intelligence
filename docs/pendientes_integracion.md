@@ -14,6 +14,17 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
   y `.env.example` (sigue siendo configurable por variable de entorno). Se debe validar antes del video demo
   (lun 30/11, por confirmar). **Sigue pendiente tras `ca22863`: el valor por defecto continúa siendo `gemini-2.5-flash`.**
 
+- [ ] **URGENTE (bug visible en la UI): con Gemini 3.x el chat muestra la `repr` cruda de los bloques de contenido.**
+  Verificado en vivo el 2026-11-27 con `gemini-3.5-flash-lite`: `responder_seguimiento` hace
+  `str(getattr(msg, "content", msg))`, y `msg.content` es una lista
+  `[{'type': 'text', 'text': '...', 'extras': {'signature': '...'}}]`. El usuario vería ese texto literal, con la
+  firma incluida. **Arreglo en `src/agents/llm.py`:** usar `msg.text` (propiedad de LangChain que une las partes
+  de texto) en lugar de `str(msg.content)`. `src/rag/chain.py` ya lo normaliza (`normalizar_contenido`), pero la app
+  llama a `responder_seguimiento` directamente.
+- [ ] Aviso de `langchain_google_genai`: "Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling
+  parameter(s) temperature will be ignored". El `temperature=0.1` de `get_llm` no tiene efecto con este modelo; no
+  es un error, pero conviene documentarlo (afecta la reproducibilidad de las respuestas del LLM).
+
 ## Contrato y pruebas
 
 - [ ] **URGENTE: `tests/test_contracts.py::test_contrato_rag` FALLA con el índice real (verificado el 2026-11-27).**

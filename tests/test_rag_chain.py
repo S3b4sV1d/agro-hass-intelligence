@@ -48,6 +48,13 @@ def test_verificar_citas_detecta_cita_inventada() -> None:
     assert invalidas == ["manual_palta_hass_inia.pdf p.24"]
 
 
+def test_normalizar_contenido_de_bloques_gemini() -> None:
+    crudo = str([{"type": "text", "text": "Evaluar 15 árboles (a.pdf p.48).", "extras": {"signature": "x"}}])
+    assert chain.normalizar_contenido(crudo) == "Evaluar 15 árboles (a.pdf p.48)."
+    assert chain.normalizar_contenido("texto normal") == "texto normal"
+    assert chain.normalizar_contenido("[{'type': roto") == "[{'type': roto"
+
+
 def test_flujo_offline_usa_llm_app_y_citas_quedan_verificadas(monkeypatch: pytest.MonkeyPatch) -> None:
     _rag_fijo(monkeypatch, RAG_OK)
     r = responder_pregunta("¿Cuántos frutos se observan por punto de monitoreo?")
