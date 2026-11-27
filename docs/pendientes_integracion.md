@@ -12,7 +12,7 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
   limitado a usuarios que ya los usaban.
   **Pedido:** cambiar el valor por defecto de `GEMINI_MODEL` a `gemini-3.5-flash-lite` en `configs/settings.py`
   y `.env.example` (sigue siendo configurable por variable de entorno). Se debe validar antes del video demo
-  (lun 30/11, por confirmar).
+  (lun 30/11, por confirmar). **Sigue pendiente tras `ca22863`: el valor por defecto continúa siendo `gemini-2.5-flash`.**
 
 ## Contrato y pruebas
 
@@ -21,6 +21,10 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
   de −1.77 frente al umbral de −0.263. Sin índice (por ejemplo, en CI) la prueba pasa gracias al fragmento `[DEMO]`.
   **Pedido:** que la prueba valide solo el contrato (`ConsultaRAG(**salida)`) o que fije `RAG_MODO=demo` con
   `monkeypatch.setenv`/`setattr`. Las pruebas propias del RAG ya cubren los casos con y sin respaldo.
+  **Mismo problema en `tests/test_ports_and_logging.py::test_default_services_delegate_to_existing_stubs`**
+  (llegó con `de2c9da`): exige `hay_respaldo is True` para "manchas foliares". Verificado tras el merge de `main`
+  (2026-11-27): sin índice pasan 52/52; con el índice real fallan solo estas 2 pruebas. Solución sugerida para ambas:
+  `monkeypatch.setattr("src.rag.config.RAG_MODO", "demo")`.
 - [ ] **`test_contrato_n8n_payload` usa la cita `Manual_Palta_Hass_INIA.pdf p.24`**, que corresponde a un
   documento inexistente heredado del stub original. **Pedido:** reemplazarla por una cita marcada como ejemplo
   o por una cita real del corpus cuando exista (Fase 2).
