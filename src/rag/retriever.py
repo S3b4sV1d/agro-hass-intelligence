@@ -5,9 +5,10 @@ opcionales que Pydantic ignora al validar el contrato:
     - nivel superior: ``modo`` (demo_provisional | indice | sin_respaldo) y ``motivo``.
     - por fragmento: ``chunk_id`` y ``score`` (se llenarán con el índice real, Fase 3).
 
-ESTADO (Fase 1): el índice vectorial aún no existe. En modo "auto" se devuelve un
-fragmento PROVISIONAL claramente marcado como [DEMO]; no es evidencia documental ni
-cita un documento real. Se reemplaza automáticamente cuando exista el índice.
+Con índice (``python -m src.rag.index``): recupera top-k fragmentos reales y declara
+``hay_respaldo=False`` si la similitud máxima no alcanza ``RAG_UMBRAL``.
+Sin índice, en modo "auto" se devuelve un fragmento PROVISIONAL marcado [DEMO] (sin valor
+documental); en modo "indice" se declara que no hay respaldo documental.
 """
 
 from __future__ import annotations
@@ -59,15 +60,50 @@ def _respuesta_demo() -> dict[str, Any]:
 
 
 def indice_disponible() -> bool:
-    """Indica si existe un índice persistido en ``config.INDICE_DIR``."""
-    return config.INDICE_DIR.is_dir() and any(config.INDICE_DIR.glob("*.faiss"))
+    """Indica si existe un índice persistido completo en ``config.INDICE_DIR``."""
+    return all((config.INDICE_DIR / n).is_file() for n in ("index.faiss", "fragmentos.jsonl", "meta.json"))
 
 
 def _recuperar_desde_indice(consulta: str, top_k: int) -> dict[str, Any]:
-    """Recupera top-k fragmentos del índice vectorial (se implementa en la Fase 3)."""
+    """Recupera top-k fragmentos y aplica el umbral de respaldo documental."""
     if not indice_disponible():
         raise IndiceNoDisponibleError(f"No se encontró índice en {config.INDICE_DIR}")
-    raise NotImplementedError("Recuperación desde índice pendiente (Fase 3).")
+    from src.rag.busqueda import cargar_indice  # import diferido: carga torch/faiss solo si hace falta
+
+    indice = cargar_indice(str(config.INDICE_DIR))
+    resultados = indice.buscar(consulta, top_k, rerank=config.RAG_RERANK)
+    # Señal de pertinencia: logit del cross-encoder si hay reranking; si no, coseno del bi-encoder.
+    if config.RAG_RERANK:
+        senal, umbral, nombre = (lambda r: r.score_rerank), config.RAG_UMBRAL_RERANK, "score_rerank"
+    else:
+        senal, umbral, nombre = (lambda r: r.score), config.RAG_UMBRAL, "similitud"
+    mejor = max((senal(r) for r in resultados), default=float("-inf"))
+    if mejor < umbral:
+        logger.info("Sin respaldo: %s máximo %.3f < umbral %.3f", nombre, mejor, umbral)
+        return _sin_respaldo(
+            f"Sin respaldo documental: {nombre} máximo {mejor:.3f} < umbral {umbral:.3f}."
+        )
+    fragmentos = [
+        {
+            "documento": r.fragmento.archivo,
+            "pagina": r.fragmento.pagina,
+            "texto": r.fragmento.texto,
+            "chunk_id": r.fragmento.chunk_id,
+            "score": round(r.score, 4),
+            "score_rerank": None if r.score_rerank is None else round(r.score_rerank, 4),
+            "titulo": r.fragmento.titulo,
+            "institucion": r.fragmento.institucion,
+            "anio": r.fragmento.anio,
+        }
+        for r in resultados
+        if senal(r) >= umbral
+    ]
+    return {
+        "hay_respaldo": True,
+        "fragmentos": fragmentos,
+        "modo": MODO_INDICE,
+        "motivo": f"{len(fragmentos)} fragmento(s) con {nombre} >= {umbral:.3f}.",
+    }
 
 
 def _normalizar_top_k(top_k: int | None) -> int:

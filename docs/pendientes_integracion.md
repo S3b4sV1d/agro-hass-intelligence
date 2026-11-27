@@ -16,10 +16,11 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
 
 ## Contrato y pruebas
 
-- [ ] **`tests/test_contracts.py::test_contrato_rag` exige `hay_respaldo is True`.** Hoy pasa gracias al
-  fragmento provisional `[DEMO]`. Con el índice real, el resultado depende del corpus y del umbral, y sin
-  índice (por ejemplo, en CI) el modo `indice` devuelve `hay_respaldo=False`. **Pedido:** validar solo el
-  contrato (`ConsultaRAG(**salida)`) o fijar `RAG_MODO=demo` dentro de esa prueba.
+- [ ] **URGENTE: `tests/test_contracts.py::test_contrato_rag` FALLA con el índice real (verificado el 2026-11-27).**
+  La consulta "inspección por manchas foliares" queda correctamente sin respaldo: el mejor fragmento obtiene un logit
+  de −1.77 frente al umbral de −0.263. Sin índice (por ejemplo, en CI) la prueba pasa gracias al fragmento `[DEMO]`.
+  **Pedido:** que la prueba valide solo el contrato (`ConsultaRAG(**salida)`) o que fije `RAG_MODO=demo` con
+  `monkeypatch.setenv`/`setattr`. Las pruebas propias del RAG ya cubren los casos con y sin respaldo.
 - [ ] **`test_contrato_n8n_payload` usa la cita `Manual_Palta_Hass_INIA.pdf p.24`**, que corresponde a un
   documento inexistente heredado del stub original. **Pedido:** reemplazarla por una cita marcada como ejemplo
   o por una cita real del corpus cuando exista (Fase 2).
@@ -32,10 +33,22 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
 ## Configuración y dependencias
 
 - [ ] Añadir a `.env.example` (todas opcionales y con valores por defecto en `src/rag/config.py`):
-  `RAG_MODO=auto`, `RAG_TOP_K=4`, `RAG_CORPUS_DIR`, `RAG_INDICE_DIR`. En la Fase 3 se sumarán el umbral y el
-  modelo de embeddings.
-- [ ] Dependencias para la Fase 3 (las versiones se fijarán tras probarlas): `sentence-transformers`
-  (embeddings locales multilingües). Se confirmarán en la Fase 3.
+  ```
+  RAG_MODO=auto            # auto | indice | demo
+  RAG_TOP_K=4
+  RAG_EMBED_MODELO=        # se fija al cerrar la Fase 3
+  RAG_EMBED_REVISION=      # commit de Hugging Face fijado
+  RAG_UMBRAL=              # calibrado en la Fase 3
+  RAG_RERANK=              # true/false según las métricas
+  # RAG_CORPUS_DIR / RAG_INDICE_DIR solo si se cambian las rutas por defecto
+  ```
+- [ ] **Dependencia nueva en `requirements.txt`:** `sentence-transformers==6.3.0` (instala torch; probado con
+  torch 2.15.0, transformers 5.24.1, faiss-cpu 1.16.0, pypdf 7.2.0, numpy 2.5.5 en Python 3.13).
+- [ ] **Paso de arranque (README / manual técnico):** antes de `streamlit run app.py`, ejecutar una vez
+  `python -m src.rag.index`. Este comando descarga y verifica el corpus y construye el índice en `src/rag/indice/`,
+  que no se versiona. La primera vez descarga el modelo de embeddings desde Hugging Face; después funciona offline.
+- [ ] **Latencia en la app:** la primera consulta RAG carga el modelo (algunos segundos). Sugerencia: llamar a
+  `src.rag.busqueda.cargar_indice` al iniciar Streamlit, con `st.cache_resource`.
 - [ ] Python: el `python` del PATH en la máquina de Integrante 4 es 3.14; se usa `.venv` con 3.13. Conviene
   documentar en el README la versión de Python soportada.
 

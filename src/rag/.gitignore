@@ -1,0 +1,3 @@
+# Índices generados con `python -m src.rag.index` (reproducibles; no se versionan)
+indice/
+indice_seleccion/
