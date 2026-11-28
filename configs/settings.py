@@ -17,7 +17,7 @@ DOCS_CORPUS_DIR = BASE_DIR / "docs" / "corpus"
 N8N_WORKFLOWS_DIR = BASE_DIR / "n8n" / "workflows"
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "gemini").strip().lower() or "gemini"
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
 
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "").strip()

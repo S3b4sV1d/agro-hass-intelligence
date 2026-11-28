@@ -33,8 +33,9 @@ def test_default_services_satisfy_protocols() -> None:
     assert isinstance(services.report_dispatcher, ReportDispatcher)
 
 
-def test_default_services_delegate_to_existing_stubs() -> None:
+def test_default_services_delegate_to_existing_stubs(monkeypatch: pytest.MonkeyPatch) -> None:
     """Default adapters wrap the existing ML, Vision, and RAG stubs with matching outputs."""
+    monkeypatch.setattr("src.rag.config.RAG_MODO", "demo")
     services = get_default_services()
 
     pred = services.yield_predictor.predict({"parcela": "P-99", "rendimiento_previo_t_ha": 16.5})

@@ -11,9 +11,12 @@ import streamlit as st
 
 import configs.settings as settings
 import src.observability as _observability
+import src.rag.config as _rag_config
+import src.rag.retriever as _rag_retriever
 import src.ports as _ports
 import src.schemas as _schemas
 import src.agents.llm as _agents_llm
+import src.rag.chain as _rag_chain
 import src.agents.graph as _agents_graph
 from src.ml.predict import predecir_rendimiento
 import src.ui.components as _ui_components
@@ -24,8 +27,11 @@ for _mod in (
     settings,
     _schemas,
     _observability,
+    _rag_config,
+    _rag_retriever,
     _ports,
     _agents_llm,
+    _rag_chain,
     _agents_graph,
     _ui_styles,
     _ui_components,
@@ -35,6 +41,7 @@ for _mod in (
 ParcelaInput = _schemas.ParcelaInput
 has_valid_api_key = _agents_llm.has_valid_api_key
 responder_seguimiento = _agents_llm.responder_seguimiento
+responder_pregunta = _rag_chain.responder_pregunta
 ejecutar_agente = _agents_graph.ejecutar_agente
 render_architecture_section = _ui_components.render_architecture_section
 render_header = _ui_components.render_header
@@ -233,16 +240,21 @@ def _render_vision_section() -> None:
         st.warning(str(vis["advertencia"]).rstrip("."))
 
 
-def _formatear_respuesta_seguimiento(resp: dict[str, Any]) -> str:
-    """Formatea la respuesta de seguimiento con sus preguntas aclaratorias y fuentes."""
-    partes = [str(resp.get("respuesta") or "").strip()]
-    preguntas = resp.get("preguntas_clarificacion") or []
+def _formatear_respuesta_seguimiento(resp: Any) -> str:
+    """Formatea la respuesta de seguimiento con sus preguntas aclaratorias, citas y advertencias."""
+    data = resp.model_dump() if hasattr(resp, "model_dump") else dict(resp)
+    partes = [str(data.get("respuesta") or "").strip()]
+    preguntas = data.get("preguntas_clarificacion") or []
     if preguntas:
         bullets = "\n".join(f"- {p}" for p in preguntas)
         partes.append(f"**Preguntas para precisar:**\n{bullets}")
-    fuentes = resp.get("fuentes") or []
+    fuentes = data.get("fuentes") or []
     if fuentes:
         partes.append(f"**Fuentes:** {', '.join(fuentes)}")
+    advertencias = data.get("advertencias") or []
+    if advertencias:
+        avisos = "\n".join(f"- {a}" for a in advertencias)
+        partes.append(f"**Advertencias:**\n{avisos}")
     return "\n\n".join(p for p in partes if p)
 
 
@@ -277,6 +289,8 @@ def _render_asistente_resultado(estado: dict[str, Any], aprobado_especialista: b
     with col_b:
         st.markdown("### Citas documentales (RAG)")
         rag = estado.get("rag") or {}
+        if rag.get("modo") == "demo_provisional":
+            st.info("RAG en modo demo provisional: los fragmentos mostrados no tienen valor documental")
         if rag.get("hay_respaldo") and rag.get("fragmentos"):
             for frag in rag["fragmentos"]:
                 st.info(
@@ -370,11 +384,10 @@ def _render_asistente_section() -> None:
 
     if enviar_seguimiento and pregunta_seguimiento.strip():
         pregunta_limpia = pregunta_seguimiento.strip()
-        resp = responder_seguimiento(
-            ficha_final=ultimo_estado.get("ficha_final") or {},
-            rag=ultimo_estado.get("rag") or {},
-            historial=st.session_state["chat_history"],
+        resp = responder_pregunta(
             pregunta=pregunta_limpia,
+            ficha_final=ultimo_estado.get("ficha_final") or {},
+            historial=st.session_state["chat_history"],
         )
         st.session_state["chat_history"].append({"role": "user", "content": pregunta_limpia})
         st.session_state["chat_history"].append(

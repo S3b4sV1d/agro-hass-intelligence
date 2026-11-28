@@ -43,7 +43,7 @@ Edita `.env` con tus valores:
 ```env
 # Proveedor de LLM por defecto: gemini (alternativa: openai)
 LLM_PROVIDER=gemini
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 OPENAI_MODEL=gpt-4o-mini
 
 # Obtener GOOGLE_API_KEY en https://aistudio.google.com/apikey
@@ -57,9 +57,17 @@ N8N_WEBHOOK_URL=https://cachyos-x8664.tail21813d.ts.net/webhook/ficha-parcela
 DEMO_MODE=true
 ```
 
+> **Privacidad en la capa gratuita de Gemini:** cuando uses `gemini-3.5-flash-lite` con clave gratuita de Google AI Studio, evita enviar datos personales o información confidencial real de productores.
+
 ---
 
 ## 4. Ejecución de la aplicación y pruebas
+
+### Construir el índice RAG (primera vez o al cambiar el corpus)
+```bash
+cd /home/juanv/.gemini/antigravity/scratch/agro-hass-intelligence
+.venv/bin/python -m src.rag.index
+```
 
 ### Iniciar la interfaz Streamlit
 ```bash

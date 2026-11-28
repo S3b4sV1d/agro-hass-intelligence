@@ -13,3 +13,4 @@ requests>=2.32
 pytest>=8.2
 pypdf>=4.2
 faiss-cpu>=1.8
+sentence-transformers==6.3.0
