@@ -47,8 +47,11 @@ render_architecture_section = _ui_components.render_architecture_section
 render_header = _ui_components.render_header
 render_landing_page = _ui_components.render_landing_page
 render_latency_pill = _ui_components.render_latency_pill
+render_n8n_status_card = _ui_components.render_n8n_status_card
 render_parcel_signature = _ui_components.render_parcel_signature
 render_trace_strip = _ui_components.render_trace_strip
+render_vision_diagnosis_panel = _ui_components.render_vision_diagnosis_panel
+render_yield_interval_card = _ui_components.render_yield_interval_card
 inject_styles = _ui_styles.inject_styles
 
 
@@ -138,8 +141,64 @@ def _render_sidebar() -> None:
         )
 
 
+_OPCIONES_RIEGO = ["Goteo", "Gravedad", "Aspersión"]
+
+_PRESETS_PARCELAS: list[tuple[str, dict[str, Any]]] = [
+    (
+        "SENASA 016-47000-01 · Ica",
+        {
+            "parcela": "016-47000-01",
+            "campana": "2025-II",
+            "variedad": "Hass",
+            "edad_cultivo_anios": 7.0,
+            "area_ha": 1.8,
+            "temperatura_media_c": 19.57,
+            "precipitacion_mm": 137.3,
+            "riego": "Goteo",
+            "fertilizacion": "NPK estándar",
+            "rendimiento_previo_t_ha": 15.0,
+        },
+    ),
+    (
+        "SENASA 016-00079-01 · Chincha",
+        {
+            "parcela": "016-00079-01",
+            "campana": "2025-II",
+            "variedad": "Hass",
+            "edad_cultivo_anios": 8.0,
+            "area_ha": 185.0,
+            "temperatura_media_c": 20.80,
+            "precipitacion_mm": 52.7,
+            "riego": "Goteo",
+            "fertilizacion": "NPK exportación",
+            "rendimiento_previo_t_ha": 25.0,
+        },
+    ),
+    ("Parcela demo · P-01", _DEFAULT_PARCELA.copy()),
+]
+
+
+def _sync_parcel_widget_keys(datos: dict[str, Any], *, overwrite: bool = False) -> None:
+    """Sincroniza session_state para permitir carga rápida de parcelas en 1 clic."""
+    riego_val = str(datos.get("riego", "Goteo"))
+    valores = {
+        "inp_parcela": str(datos.get("parcela", "P-01")),
+        "inp_campana": str(datos.get("campana", "2026-II")),
+        "inp_edad": float(datos.get("edad_cultivo_anios", 6.0)),
+        "inp_area": float(datos.get("area_ha", 4.5)),
+        "inp_fertilizacion": str(datos.get("fertilizacion", "NPK estándar")),
+        "inp_temp": float(datos.get("temperatura_media_c", 21.5)),
+        "inp_precip": float(datos.get("precipitacion_mm", 120.0)),
+        "inp_riego": riego_val if riego_val in _OPCIONES_RIEGO else _OPCIONES_RIEGO[0],
+        "inp_rend_previo": float(datos.get("rendimiento_previo_t_ha", 14.8)),
+    }
+    for key, val in valores.items():
+        if overwrite or key not in st.session_state:
+            st.session_state[key] = val
+
+
 def _render_rendimiento_section() -> None:
-    """Escenario 1: formulario tabular validado y estimación de rendimiento (t/ha)."""
+    """Escenario 1: formulario tabular validado, presets SENASA y banda conformal 90 %."""
     actual = st.session_state["datos_parcela"]
     render_parcel_signature(
         parcela=str(actual.get("parcela", "P-01")),
@@ -148,55 +207,59 @@ def _render_rendimiento_section() -> None:
     st.markdown('<div class="agro-section-label">Escenario 1 · Regresión tabular</div>', unsafe_allow_html=True)
     st.markdown('<h2 class="agro-section-heading">Pronóstico de rendimiento por parcela</h2>', unsafe_allow_html=True)
 
-    opciones_riego = ["Goteo", "Gravedad", "Aspersión"]
-    riego_idx = opciones_riego.index(actual["riego"]) if actual.get("riego") in opciones_riego else 0
+    preset_cols = st.columns(len(_PRESETS_PARCELAS), gap="small")
+    for idx, (col, (etiqueta, preset)) in enumerate(zip(preset_cols, _PRESETS_PARCELAS)):
+        with col:
+            if st.button(etiqueta, key=f"preset_parcela_{idx}", type="secondary"):
+                st.session_state["datos_parcela"] = preset.copy()
+                _sync_parcel_widget_keys(preset, overwrite=True)
+                st.rerun()
+
+    _sync_parcel_widget_keys(actual)
 
     col1, col2 = st.columns(2, gap="medium")
     with col1:
         parcela = st.text_input(
             "ID de parcela",
-            value=str(actual.get("parcela", "P-01")),
+            key="inp_parcela",
             help=(
                 "Usa un código SENASA de Ica (ej. 016-47000-01) para consultar su provincia, "
                 "altitud y coordenadas reales; otros códigos imputan la ubicación automáticamente."
             ),
         )
-        campana = st.text_input("Campaña", value=str(actual.get("campana", "2026-II")))
+        campana = st.text_input("Campaña", key="inp_campana")
         edad = st.number_input(
             "Edad del cultivo (años)",
             min_value=0.0,
             max_value=80.0,
-            value=float(actual.get("edad_cultivo_anios", 6.0)),
+            key="inp_edad",
         )
         area = st.number_input(
             "Área (ha)",
             min_value=0.0,
             max_value=5000.0,
-            value=float(actual.get("area_ha", 4.5)),
+            key="inp_area",
         )
-        fertilizacion = st.text_input(
-            "Esquema de fertilización",
-            value=str(actual.get("fertilizacion", "NPK estándar")),
-        )
+        fertilizacion = st.text_input("Esquema de fertilización", key="inp_fertilizacion")
     with col2:
         temp = st.number_input(
             "Temperatura media (°C)",
             min_value=-5.0,
             max_value=50.0,
-            value=float(actual.get("temperatura_media_c", 21.5)),
+            key="inp_temp",
         )
         precip = st.number_input(
             "Precipitación (mm)",
             min_value=0.0,
             max_value=10000.0,
-            value=float(actual.get("precipitacion_mm", 120.0)),
+            key="inp_precip",
         )
-        riego = st.selectbox("Tipo de riego", opciones_riego, index=riego_idx)
+        riego = st.selectbox("Tipo de riego", _OPCIONES_RIEGO, key="inp_riego")
         rend_previo = st.number_input(
             "Rendimiento previo (t/ha)",
             min_value=0.0,
             max_value=60.0,
-            value=float(actual.get("rendimiento_previo_t_ha", 14.8)),
+            key="inp_rend_previo",
         )
 
     datos_parcela = {
@@ -224,6 +287,7 @@ def _render_rendimiento_section() -> None:
                 "Intervalo esperado",
                 f"{pred['intervalo'][0]:.2f} - {pred['intervalo'][1]:.2f} t/ha",
             )
+            render_yield_interval_card(pred)
             st.caption(f"Modelo utilizado: {pred['modelo_usado']}")
         except ValidationError as exc:
             st.error(f"Error de validación en los datos de la parcela: {exc}")
@@ -251,12 +315,7 @@ def _render_vision_section() -> None:
 
     if st.button("Analizar imagen ahora", type="primary"):
         vis = analizar_imagen_cultivo(ruta_temporal)
-        c1, c2 = st.columns(2, gap="medium")
-        c1.metric("Categoría detectada", vis["clase"])
-        c2.metric("Evaluable", "Sí" if vis["es_evaluable"] else "No (reintentar captura)")
-        st.write(f"**Confianza:** {vis['confianza']:.0%}")
-        st.progress(min(max(float(vis["confianza"]), 0.0), 1.0))
-        st.warning(str(vis["advertencia"]).rstrip("."))
+        render_vision_diagnosis_panel(vis)
 
 
 def _formatear_respuesta_seguimiento(resp: Any) -> str:
@@ -303,7 +362,10 @@ def _render_asistente_resultado(estado: dict[str, Any], aprobado_especialista: b
         st.write("**Incertidumbre:**", estado.get("incertidumbre"))
         st.write("**Latencia medida:**", latencia_txt)
         st.markdown("### Estado Webhook n8n")
-        st.json(estado.get("estado_n8n") or {})
+        estado_n8n = estado.get("estado_n8n") or {}
+        render_n8n_status_card(estado_n8n)
+        with st.expander("Ver detalle técnico n8n (JSON)"):
+            st.json(estado_n8n)
 
     with col_b:
         st.markdown("### Citas documentales (RAG)")

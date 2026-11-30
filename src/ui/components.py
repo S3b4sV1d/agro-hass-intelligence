@@ -1,9 +1,77 @@
-"""Componentes editoriales: header solo texto, hero asimétrico y vistas del sistema."""
+"""Componentes editoriales y visuales SVG/CSS para AgroHass Intelligence."""
+
+import html
+from typing import Any
 
 import streamlit as st
 
 
 SECTIONS = ["Inicio", "Rendimiento", "Visión", "Asistente y RAG", "Arquitectura"]
+
+_BRAND_LEAF_SVG = (
+    '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" '
+    'xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+    '<path d="M12 2.5C7.6 5.4 5 10.1 5 14.3C5 18.2 8.1 21.3 12 21.3C15.9 21.3 19 18.2 19 14.3'
+    'C19 10.1 16.4 5.4 12 2.5Z" fill="#6E7F2E" fill-opacity="0.16" '
+    'stroke="#5B3A22" stroke-width="1.5" stroke-linejoin="round"/>'
+    '<circle cx="12" cy="14.2" r="2.7" fill="#6E7F2E" fill-opacity="0.35" '
+    'stroke="#5B3A22" stroke-width="1.3"/>'
+    '<path d="M12 5.2V11.2" stroke="#6E7F2E" stroke-width="1.4" stroke-linecap="round"/>'
+    '</svg>'
+)
+
+_SPECIMEN_SVG = (
+    '<svg width="92" height="80" viewBox="0 0 92 80" fill="none" '
+    'xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+    '<path d="M8 16V8H16M76 8H84V16M8 64V72H16M76 72H84V64" '
+    'stroke="#5B3A22" stroke-opacity="0.38" stroke-width="1.3" stroke-linecap="round"/>'
+    '<path d="M46 11C33 19 25 32 25 44C25 56.5 34.4 66 46 66C57.6 66 67 56.5 67 44'
+    'C67 32 59 19 46 11Z" fill="#6E7F2E" fill-opacity="0.18" '
+    'stroke="#5B3A22" stroke-width="1.6" stroke-linejoin="round"/>'
+    '<ellipse cx="46" cy="46" rx="9.5" ry="11.5" fill="#B07834" fill-opacity="0.22" '
+    'stroke="#5B3A22" stroke-width="1.4"/>'
+    '<path d="M46 16V33M46 27L37 33M46 31L55 37" '
+    'stroke="#6E7F2E" stroke-width="1.25" stroke-linecap="round"/>'
+    '<circle cx="57" cy="41" r="2.4" fill="#B07834"/>'
+    '</svg>'
+)
+
+_MODULE_ICONS = {
+    "01": (
+        '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">'
+        '<path d="M3 16.5H17M4.5 13L8 9.2L11.5 11.4L16 5.5" stroke="currentColor" '
+        'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<circle cx="16" cy="5.5" r="1.5" fill="currentColor"/>'
+        '</svg>'
+    ),
+    "02": (
+        '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">'
+        '<rect x="2.8" y="4.5" width="14.4" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/>'
+        '<circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.5"/>'
+        '<circle cx="14.2" cy="7.2" r="0.9" fill="currentColor"/>'
+        '</svg>'
+    ),
+    "03": (
+        '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">'
+        '<path d="M4.5 3.5H13.5L16.5 6.5V16.5H4.5V3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
+        '<path d="M7.5 9.5H13.5M7.5 12.5H12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'
+        '</svg>'
+    ),
+    "04": (
+        '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">'
+        '<circle cx="4.5" cy="10" r="2.2" stroke="currentColor" stroke-width="1.5"/>'
+        '<circle cx="15.5" cy="5.5" r="2.2" stroke="currentColor" stroke-width="1.5"/>'
+        '<circle cx="15.5" cy="14.5" r="2.2" stroke="currentColor" stroke-width="1.5"/>'
+        '<path d="M6.7 9.2L13.3 6.2M6.7 10.8L13.3 13.8" stroke="currentColor" stroke-width="1.4"/>'
+        '</svg>'
+    ),
+}
+
+
+def _render_html(markup: str) -> None:
+    """Normaliza indentación para evitar bloques <pre><code> en CommonMark de Streamlit."""
+    compact = "\n".join(line.lstrip() for line in markup.splitlines() if line.strip())
+    st.markdown(compact, unsafe_allow_html=True)
 
 
 def _navigate_to(section: str) -> None:
@@ -21,7 +89,7 @@ def render_header() -> str:
     cols = st.columns([2.4, 0.65, 1.0, 0.72, 1.35, 1.05])
 
     with cols[0]:
-        st.markdown('<div class="agro-brand">AgroHass Intelligence</div>', unsafe_allow_html=True)
+        _render_html(f'<div class="agro-brand">{_BRAND_LEAF_SVG}<span>AgroHass Intelligence</span></div>')
 
     for idx, section in enumerate(SECTIONS, start=1):
         with cols[idx]:
@@ -30,91 +98,303 @@ def render_header() -> str:
                 if active != section:
                     _navigate_to(section)
 
-    st.markdown('<hr class="agro-header-divider">', unsafe_allow_html=True)
+    _render_html('<hr class="agro-header-divider">')
     return st.session_state["active_section"]
 
 
 def render_parcel_signature(parcela: str = "P-01", campana: str = "2026-II") -> None:
     """Renderiza el distintivo de firma de parcela en tipografía monoespaciada."""
-    st.markdown(
-        f'<span class="agro-sig-id"><span class="agro-sig-dot"></span>{parcela} · {campana}</span>',
-        unsafe_allow_html=True,
+    safe_p = html.escape(str(parcela))
+    safe_c = html.escape(str(campana))
+    _render_html(
+        f'<span class="agro-sig-id"><span class="agro-sig-dot"></span>{safe_p} · {safe_c}</span>'
     )
 
 
 def render_trace_strip(nodes: list[str]) -> None:
-    """Renderiza la secuencia ejecutada de LangGraph como tira horizontal limpia."""
+    """Renderiza la secuencia ejecutada de LangGraph con aparición escalonada."""
     if not nodes:
         return
-    parts = []
+    parts: list[str] = []
     for i, node in enumerate(nodes):
         if i > 0:
             parts.append('<span class="agro-trace-arrow">→</span>')
-        parts.append(f'<span class="agro-trace-node">{node}</span>')
-    st.markdown(f'<div class="agro-trace-strip">{"".join(parts)}</div>', unsafe_allow_html=True)
+        extra = ""
+        if node == "revision_profesional":
+            extra = " agro-trace-node--hitl"
+        elif node == "registrar_reporte":
+            extra = " agro-trace-node--ok"
+        safe_node = html.escape(str(node))
+        delay = i * 75
+        parts.append(
+            f'<span class="agro-trace-node{extra}" style="animation-delay: {delay}ms;">{safe_node}</span>'
+        )
+    _render_html(f'<div class="agro-trace-strip">{"".join(parts)}</div>')
 
 
 def render_latency_pill(duracion_ms: float | None) -> None:
     """Renderiza la latencia medida de ejecución en tipografía monoespaciada."""
     if duracion_ms is None:
         return
-    st.markdown(
+    _render_html(
         f'<div class="agro-latency-pill">'
         f'<span class="agro-latency-label">Latencia LangGraph</span>'
         f'<span>{float(duracion_ms):.1f} ms</span>'
-        f'</div>',
-        unsafe_allow_html=True,
+        f'</div>'
     )
 
 
-def _render_module_item(index: str, title: str, body: str) -> None:
-    """Renderiza un bloque modular sobrio dentro del grid 2x2."""
-    st.markdown(
+def render_yield_interval_card(pred: dict[str, Any]) -> None:
+    """Muestra un gráfico horizontal calibrado del intervalo conformal al 90 %."""
+    intervalo = pred.get("intervalo") or [0.0, 0.0]
+    low = float(intervalo[0]) if len(intervalo) >= 1 else 0.0
+    high = float(intervalo[1]) if len(intervalo) >= 2 else low
+    est = float(pred.get("rendimiento_estimado_t_ha", 0.0))
+    scale_max = max(35.0, high * 1.15, est * 1.15, 1.0)
+
+    low_pct = max(0.0, min(100.0, (low / scale_max) * 100.0))
+    high_pct = max(low_pct, min(100.0, (high / scale_max) * 100.0))
+    span_pct = max(2.0, high_pct - low_pct)
+    est_pct = max(2.0, min(98.0, (est / scale_max) * 100.0))
+
+    _render_html(
+        f"""
+        <div class="agro-interval-card agro-reveal">
+            <div class="agro-interval-head">
+                <div class="agro-interval-title">Banda de confianza conformal al 90 %</div>
+                <div class="agro-interval-sub">{low:.2f} – {high:.2f} t/ha</div>
+            </div>
+            <div class="agro-interval-track">
+                <div class="agro-interval-band" style="left: {low_pct:.1f}%; width: {span_pct:.1f}%;"></div>
+                <div class="agro-interval-point" style="left: {est_pct:.1f}%;"></div>
+            </div>
+            <div class="agro-interval-ticks">
+                <span>0.0 t/ha</span>
+                <span>Mín: {low:.2f}</span>
+                <span>Estimado: {est:.2f} t/ha</span>
+                <span>Máx: {high:.2f}</span>
+                <span>{scale_max:.0f} t/ha</span>
+            </div>
+        </div>
+        """
+    )
+
+
+def render_vision_diagnosis_panel(vis: dict[str, Any]) -> None:
+    """Muestra un medidor circular animado de confianza y el estado de las 4 clases."""
+    clase = str(vis.get("clase", "no_evaluable"))
+    confianza = max(0.0, min(1.0, float(vis.get("confianza", 0.0))))
+    es_evaluable = bool(vis.get("es_evaluable", False))
+    advertencia = html.escape(str(vis.get("advertencia", "")).rstrip("."))
+
+    circumference = 251.2
+    offset = circumference * (1.0 - confianza)
+    pct = round(confianza * 100)
+    is_healthy = clase == "hoja_sana" and es_evaluable
+    ring_color = "#6E7F2E" if is_healthy else "#B07834"
+    active_class = "agro-class-pill--active-ok" if is_healthy else "agro-class-pill--active-warn"
+
+    clases = [
+        ("hoja_sana", "Hoja sana"),
+        ("mancha_visible", "Mancha visible"),
+        ("dano_mecanico", "Daño mecánico"),
+        ("no_evaluable", "No evaluable"),
+    ]
+    pills_html = "".join(
+        f'<div class="agro-class-pill {active_class if code == clase else ""}">'
+        f'{"● " if code == clase else "○ "}{label}</div>'
+        for code, label in clases
+    )
+    eval_badge = (
+        '<span class="agro-n8n-badge agro-n8n-badge--ok">Captura evaluable</span>'
+        if es_evaluable
+        else '<span class="agro-n8n-badge agro-n8n-badge--warn">Reintentar captura</span>'
+    )
+
+    _render_html(
+        f"""
+        <div class="agro-vision-panel agro-reveal">
+            <div class="agro-gauge-wrap">
+                <svg width="108" height="108" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(91,58,34,0.12)" stroke-width="8"/>
+                    <circle class="agro-gauge-ring" cx="50" cy="50" r="40" fill="none"
+                        stroke="{ring_color}" stroke-width="8" stroke-linecap="round"
+                        stroke-dasharray="{circumference}" stroke-dashoffset="{offset:.1f}"
+                        transform="rotate(-90 50 50)"
+                        style="--ring-circ: {circumference}; --ring-offset: {offset:.1f};"/>
+                </svg>
+                <div class="agro-gauge-center">
+                    <div class="agro-gauge-pct">{pct}%</div>
+                    <div class="agro-gauge-lbl">confianza</div>
+                </div>
+            </div>
+            <div class="agro-class-col">
+                <div class="agro-n8n-head">
+                    <span class="agro-interval-title">Clasificación visual preliminar</span>
+                    {eval_badge}
+                </div>
+                <div class="agro-class-grid">{pills_html}</div>
+                <p class="agro-n8n-detail">{advertencia}.</p>
+            </div>
+        </div>
+        """
+    )
+
+
+def render_n8n_status_card(estado_n8n: dict[str, Any]) -> None:
+    """Renderiza una tarjeta legible del estado de despacho n8n en lugar de JSON crudo."""
+    modo = str(estado_n8n.get("modo", "desconocido"))
+    enviado = bool(estado_n8n.get("enviado", False))
+    detalle = html.escape(str(estado_n8n.get("detalle", "Sin detalle adicional.")))
+
+    if modo == "n8n_webhook" and enviado:
+        badge_cls = "agro-n8n-badge agro-n8n-badge--ok"
+        badge_txt = "Webhook ejecutado (200 OK)"
+    elif modo == "pendiente_aprobacion_humana":
+        badge_cls = "agro-n8n-badge agro-n8n-badge--warn"
+        badge_txt = "Detenido por control humano"
+    elif modo == "offline_fallback":
+        badge_cls = "agro-n8n-badge agro-n8n-badge--warn"
+        badge_txt = "Respaldo local offline"
+    else:
+        badge_cls = "agro-n8n-badge"
+        badge_txt = html.escape(modo)
+
+    _render_html(
+        f"""
+        <div class="agro-n8n-card">
+            <div class="agro-n8n-head">
+                <span class="agro-interval-title">Automatización n8n</span>
+                <span class="{badge_cls}">{badge_txt}</span>
+            </div>
+            <div class="agro-n8n-dests">
+                <span class="agro-n8n-chip">Google Sheets · historial</span>
+                <span class="agro-n8n-chip">Telegram · alerta agrónomo</span>
+            </div>
+            <p class="agro-n8n-detail">{detalle}</p>
+        </div>
+        """
+    )
+
+
+def render_architecture_diagram_svg() -> None:
+    """Renderiza el diagrama SVG animado del grafo LangGraph de 7 nodos y flujo n8n."""
+    _render_html(
+        """
+        <div class="agro-arch-canvas agro-reveal">
+            <svg viewBox="0 0 1040 252" width="100%" xmlns="http://www.w3.org/2000/svg" role="img"
+                 aria-label="Diagrama animado de orquestación LangGraph de 7 nodos y webhook n8n">
+                <defs>
+                    <marker id="agroArrowOlive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 1 2 L 8 5 L 1 8 z" fill="#6E7F2E"/>
+                    </marker>
+                    <marker id="agroArrowOchre" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 1 2 L 8 5 L 1 8 z" fill="#B07834"/>
+                    </marker>
+                </defs>
+
+                <!-- Conectores animados -->
+                <path class="agro-svg-flow" d="M 146 126 H 172" stroke="#6E7F2E" stroke-width="2" fill="none" marker-end="url(#agroArrowOlive)"/>
+                <path class="agro-svg-flow" d="M 338 126 H 364" stroke="#6E7F2E" stroke-width="2" fill="none" marker-end="url(#agroArrowOlive)"/>
+                <path class="agro-svg-flow" d="M 506 126 H 532" stroke="#6E7F2E" stroke-width="2" fill="none" marker-end="url(#agroArrowOlive)"/>
+                <path class="agro-svg-flow" d="M 672 126 H 698" stroke="#6E7F2E" stroke-width="2" fill="none" marker-end="url(#agroArrowOlive)"/>
+
+                <!-- Bifurcación desde sintetizar_alerta -->
+                <path class="agro-svg-flow" d="M 836 114 C 848 114, 848 55, 860 55" stroke="#B07834" stroke-width="2" fill="none" marker-end="url(#agroArrowOchre)"/>
+                <path class="agro-svg-flow" d="M 836 138 C 848 138, 848 196, 860 196" stroke="#6E7F2E" stroke-width="2" fill="none" marker-end="url(#agroArrowOlive)"/>
+
+                <!-- Nodo 1 -->
+                <rect x="10" y="96" width="136" height="60" rx="10" fill="#FAF5EA" stroke="#5B3A22" stroke-opacity="0.28"/>
+                <text x="22" y="117" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#4D5B1E">01 · Pydantic</text>
+                <text x="22" y="137" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="600" fill="#5B3A22">validar_entrada</text>
+
+                <!-- Nodo 2 -->
+                <rect x="176" y="96" width="162" height="60" rx="10" fill="#FAF5EA" stroke="#5B3A22" stroke-opacity="0.28"/>
+                <text x="188" y="117" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#4D5B1E">02 · ML Tabular</text>
+                <text x="188" y="137" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="600" fill="#5B3A22">estimar_rendimiento</text>
+
+                <!-- Nodo 3 -->
+                <rect x="368" y="96" width="138" height="60" rx="10" fill="#FAF5EA" stroke="#5B3A22" stroke-opacity="0.28"/>
+                <text x="380" y="117" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#4D5B1E">03 · Visión CV</text>
+                <text x="380" y="137" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="600" fill="#5B3A22">analizar_imagen</text>
+
+                <!-- Nodo 4 -->
+                <rect x="536" y="96" width="136" height="60" rx="10" fill="#FAF5EA" stroke="#5B3A22" stroke-opacity="0.28"/>
+                <text x="548" y="117" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#4D5B1E">04 · Corpus RAG</text>
+                <text x="548" y="137" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="600" fill="#5B3A22">recuperar_docs</text>
+
+                <!-- Nodo 5 -->
+                <rect x="702" y="96" width="134" height="60" rx="10" fill="#E9DCC3" stroke="#6E7F2E" stroke-width="1.6"/>
+                <text x="714" y="117" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#4D5B1E">05 · Gemini / RAG</text>
+                <text x="714" y="137" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="600" fill="#5B3A22">sintetizar_alerta</text>
+
+                <!-- Nodo 6 (HITL) -->
+                <rect x="864" y="22" width="166" height="66" rx="10" fill="#F3E5CF" stroke="#B07834" stroke-width="1.6"/>
+                <text x="876" y="43" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#5B3A22">06 · Human-in-the-Loop</text>
+                <text x="876" y="62" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="600" fill="#5B3A22">revision_profesional</text>
+                <text x="876" y="78" font-family="DM Sans, sans-serif" font-size="11" fill="#6F5037">Pausa sin aprobación</text>
+
+                <!-- Nodo 7 (n8n) -->
+                <rect x="864" y="162" width="166" height="68" rx="10" fill="#EDF0E2" stroke="#6E7F2E" stroke-width="1.6"/>
+                <text x="876" y="183" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#4D5B1E">07 · Webhook n8n HTTPS</text>
+                <text x="876" y="202" font-family="DM Sans, sans-serif" font-size="12.5" font-weight="600" fill="#5B3A22">registrar_reporte</text>
+                <text x="876" y="218" font-family="DM Sans, sans-serif" font-size="11" fill="#4D5B1E">Sheets + Telegram</text>
+            </svg>
+        </div>
+        """
+    )
+
+
+def _render_module_item(index: str, title: str, body: str, icon_key: str = "") -> None:
+    """Renderiza un bloque modular sobrio con ícono SVG editorial."""
+    icon_svg = _MODULE_ICONS.get(icon_key, "")
+    badge_html = f'<div class="agro-icon-badge">{icon_svg}</div>' if icon_svg else ""
+    _render_html(
         f"""
         <div class="agro-module-item">
-            <div class="agro-mono-index">{index}</div>
+            <div class="agro-module-top">
+                <div class="agro-mono-index">{index}</div>
+                {badge_html}
+            </div>
             <h3 class="agro-module-title">{title}</h3>
             <p class="agro-module-body">{body}</p>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 
 def _render_scenario_card(index: str, title: str, body: str) -> None:
     """Renderiza una tarjeta de escenario de feria con borde fino."""
-    st.markdown(
+    _render_html(
         f"""
         <div class="agro-scenario-card">
             <div class="agro-mono-index">{index}</div>
             <h3 class="agro-scenario-title">{title}</h3>
             <p class="agro-scenario-body">{body}</p>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 
 def render_landing_page() -> None:
-    """Renderiza la Landing Page con hero asimétrico, vista previa de ficha y escenarios."""
-    left_col, right_col = st.columns([1.15, 1.0], gap="large")
+    """Renderiza la Landing Page con hero asimétrico, espécimen botánico y respaldo técnico."""
+    left_col, right_col = st.columns([1.12, 1.0], gap="large")
 
     with left_col:
-        st.markdown(
+        _render_html(
             """
-            <div class="agro-hero-copy">
-                <div class="agro-kicker">Sistemas Inteligentes · UNT 2026-II</div>
+            <div class="agro-hero-copy agro-reveal agro-delay-1">
+                <div class="agro-kicker"><span class="agro-sig-dot"></span>Sistemas Inteligentes · UNT 2026-II</div>
                 <h1 class="agro-hero-title">
                     Pronóstico de rendimiento y evaluación visual para palta Hass
                 </h1>
                 <p class="agro-hero-lead">
-                    Integra historial de parcelas, análisis foliar preliminar, manuales técnicos
-                    citados con Gemini y orquestación verificable en LangGraph y n8n para priorizar
-                    inspecciones de campo.
+                    Integra historial de parcelas SENASA, clima satelital NASA POWER, evaluación foliar
+                    preliminar, manuales citados con Gemini y orquestación verificable en LangGraph y n8n
+                    para priorizar inspecciones de campo.
                 </p>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
         cta_cols = st.columns([1, 1])
         with cta_cols[0]:
@@ -125,16 +405,34 @@ def render_landing_page() -> None:
                 _navigate_to("Asistente y RAG")
 
     with right_col:
-        st.markdown(
-            """
-            <div class="agro-sheet">
+        _render_html(
+            f"""
+            <div class="agro-sheet agro-reveal agro-delay-2">
                 <div class="agro-sheet-header">
                     <span class="agro-sig-id"><span class="agro-sig-dot"></span>016-47000-01 · 2026-II</span>
                     <span class="agro-sheet-meta">Ficha de campaña</span>
                 </div>
-                <div class="agro-sheet-kpi-label">Rendimiento proyectado</div>
-                <div class="agro-sheet-figure">16.96 t/ha</div>
-                <div class="agro-sheet-compare">± 4.23 t/ha MAE · RandomForestRegressor (SENASA)</div>
+                <div class="agro-sheet-hero-grid">
+                    <div class="agro-sheet-kpi-col">
+                        <div class="agro-sheet-kpi-label">Rendimiento proyectado</div>
+                        <div class="agro-sheet-figure">16.96 t/ha</div>
+                        <div class="agro-sheet-compare">± 4.23 t/ha MAE · RandomForest (SENASA)</div>
+                        <div class="agro-mini-range-wrap">
+                            <div class="agro-mini-range">
+                                <div class="agro-mini-range-span"></div>
+                                <div class="agro-mini-range-dot"></div>
+                            </div>
+                            <div class="agro-mini-range-labels">
+                                <span>IC 90%: 7.77</span>
+                                <span>26.15 t/ha</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="agro-specimen-box" aria-hidden="true">
+                        <div class="agro-scan-line"></div>
+                        {_SPECIMEN_SVG}
+                    </div>
+                </div>
                 <hr class="agro-sheet-divider">
                 <div class="agro-sheet-row">
                     <span class="agro-sheet-label">Hallazgo visual</span>
@@ -148,36 +446,63 @@ def render_landing_page() -> None:
                     Ante manchas foliares visibles, realizar inspección presencial por lotes muestreados antes de definir medidas de manejo.
                 </div>
                 <div class="agro-sheet-footer">
-                    Control humano: pendiente de revisión agronómica
+                    <span>Control humano activo</span>
+                    <span class="agro-pill-warn">Revisión agronómica</span>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
-    st.markdown('<div class="agro-section-label">Arquitectura modular</div>', unsafe_allow_html=True)
-    st.markdown('<h2 class="agro-section-heading">Cómo colaboran los cuatro módulos</h2>', unsafe_allow_html=True)
+    _render_html(
+        """
+        <div class="agro-telemetry-band agro-reveal agro-delay-3">
+            <div class="agro-telemetry-cell">
+                <div class="agro-telemetry-value">SENASA + NASA</div>
+                <div class="agro-telemetry-label">Campañas Ica 2023–2024 y clima satelital</div>
+            </div>
+            <div class="agro-telemetry-cell">
+                <div class="agro-telemetry-value">12 manuales</div>
+                <div class="agro-telemetry-label">Corpus verificable INIA, SENASA y AGROSAVIA</div>
+            </div>
+            <div class="agro-telemetry-cell">
+                <div class="agro-telemetry-value">7 nodos</div>
+                <div class="agro-telemetry-label">Orquestación LangGraph con control humano</div>
+            </div>
+            <div class="agro-telemetry-cell">
+                <div class="agro-telemetry-value">n8n · HTTPS</div>
+                <div class="agro-telemetry-label">Bitácora Google Sheets y alerta Telegram</div>
+            </div>
+        </div>
+        """
+    )
+
+    _render_html('<div class="agro-section-label">Arquitectura modular</div>')
+    _render_html('<h2 class="agro-section-heading">Cómo colaboran los cuatro módulos</h2>')
 
     modulos = [
         (
             "01 · Regresión tabular",
             "Predicción de rendimiento (ML)",
-            "Estima toneladas por hectárea para la campaña siguiente mediante validación temporal por parcela y control de MAE.",
+            "Estima toneladas por hectárea con RandomForestRegressor entrenado en Ica e intervalo conformal al 90 %.",
+            "01",
         ),
         (
             "02 · Visión computacional",
             "Evaluación visual preliminar (CV)",
             "Clasifica hojas y frutos en sana, mancha visible o daño mecánico y descarta capturas no evaluables.",
+            "02",
         ),
         (
             "03 · Recuperación documental",
             "Conocimiento verificable (RAG)",
-            "Consulta manuales agronómicos indexados con citas por documento y página sintetizadas con Gemini.",
+            "Consulta manuales agronómicos indexados con citas por documento, página y año sintetizadas con Gemini.",
+            "03",
         ),
         (
             "04 · Orquestación y alertas",
             "LangGraph y Webhook n8n",
             "Ejecuta siete nodos con estado tipado, parada por incertidumbre, aprobación humana y registro en n8n.",
+            "04",
         ),
     ]
 
@@ -193,28 +518,28 @@ def render_landing_page() -> None:
     with row2[1]:
         _render_module_item(*modulos[3])
 
-    st.markdown('<div class="agro-section-label">Demostración de feria</div>', unsafe_allow_html=True)
-    st.markdown('<h2 class="agro-section-heading">Escenarios de feria</h2>', unsafe_allow_html=True)
+    _render_html('<div class="agro-section-label">Demostración de feria</div>')
+    _render_html('<h2 class="agro-section-heading">Escenarios de feria</h2>')
 
     escenarios = [
         (
             "Escenario 01",
             "Estimación de parcela",
-            "Valida variables de campaña y estima el rendimiento en t/ha con su intervalo",
+            "Valida variables de campaña y estima rendimiento en t/ha con banda conformal al 90 %.",
             "Abrir rendimiento",
             "Rendimiento",
         ),
         (
             "Escenario 02",
             "Inspección visual foliar",
-            "Evalúa fotografías de cultivo con nivel de confianza y casos no evaluables",
+            "Evalúa fotografías de cultivo con medidor circular de confianza y control de capturas.",
             "Abrir visión",
             "Visión",
         ),
         (
             "Escenario 03",
             "Plan y ficha de campaña",
-            "Orquesta citas RAG, aprobación del especialista y envío al Webhook de n8n",
+            "Orquesta citas RAG, aprobación del especialista y envío al Webhook de n8n.",
             "Abrir asistente",
             "Asistente y RAG",
         ),
@@ -226,7 +551,7 @@ def render_landing_page() -> None:
             if st.button(btn_label, key=f"jump_{target}", type="secondary"):
                 _navigate_to(target)
 
-    st.markdown(
+    _render_html(
         """
         <div class="agro-ethics-bar">
             <strong>Alcance y control agronómico:</strong> AgroHass Intelligence emite alertas
@@ -234,30 +559,16 @@ def render_landing_page() -> None:
             etiología definitiva a manchas foliares ni prescribe tratamientos fitosanitarios; toda
             intervención requiere aprobación expresa del especialista.
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 
 def render_architecture_section() -> None:
-    """Muestra el pipeline de LangGraph, el enlace con n8n y la división del equipo."""
-    st.markdown('<div class="agro-section-label">Diseño del sistema</div>', unsafe_allow_html=True)
-    st.markdown(
-        '<h2 class="agro-section-heading">Orquestación LangGraph y flujo operativo en n8n</h2>',
-        unsafe_allow_html=True,
-    )
+    """Muestra el diagrama SVG animado de LangGraph, el enlace con n8n y los módulos."""
+    _render_html('<div class="agro-section-label">Diseño del sistema</div>')
+    _render_html('<h2 class="agro-section-heading">Orquestación LangGraph y flujo operativo en n8n</h2>')
 
-    render_trace_strip(
-        [
-            "validar_entrada",
-            "estimar_rendimiento",
-            "analizar_imagen",
-            "recuperar_documentos",
-            "sintetizar_alerta",
-            "revision_profesional",
-            "registrar_reporte",
-        ]
-    )
+    render_architecture_diagram_svg()
 
     c1, c2 = st.columns([1.2, 1.0], gap="medium")
     with c1:
@@ -267,6 +578,7 @@ def render_architecture_section() -> None:
             "Valida entradas con Pydantic, ejecuta herramientas reales de ML, visión y RAG, "
             "evalúa incertidumbre con Gemini y detiene el flujo en revisión profesional hasta "
             "contar con aprobación expresa del agrónomo.",
+            "04",
         )
     with c2:
         _render_module_item(
@@ -274,31 +586,36 @@ def render_architecture_section() -> None:
             "Webhook n8n sobre Tailscale HTTPS",
             "Registra la ficha aprobada en Google Sheets y dispara alertas por Telegram "
             "con timeout de 5 s y respaldo local offline.",
+            "03",
         )
 
-    st.markdown('<div class="agro-section-label">Organización del equipo</div>', unsafe_allow_html=True)
-    st.markdown('<h2 class="agro-section-heading">Responsabilidades por módulo</h2>', unsafe_allow_html=True)
+    _render_html('<div class="agro-section-label">Organización del equipo</div>')
+    _render_html('<h2 class="agro-section-heading">Responsabilidades por módulo</h2>')
 
     equipo = [
         (
             "Integrante 01 · feat/agent-ui",
             "LangGraph, interfaz y pruebas",
             "Grafo de siete nodos, síntesis con Gemini, interfaz Streamlit, pruebas de integración y respaldo offline.",
+            "04",
         ),
         (
             "Integrante 02 · feat/ml-n8n",
             "Datos tabulares, ML y n8n",
-            "Limpieza de campaña, división temporal sin fuga, modelos sklearn y automatización en n8n.",
+            "Limpieza de campaña SENASA + NASA POWER, split temporal sin fuga, RandomForest y flujo n8n.",
+            "01",
         ),
         (
             "Integrante 03 · feat/vision",
             "Visión computacional",
             "Auditoría y partición de imágenes por parcela y día, transfer learning, macro-F1 y casos no evaluables.",
+            "02",
         ),
         (
             "Integrante 04 · feat/rag",
             "Corpus documental y RAG",
-            "Indexación de manuales técnicos con citas por página, LangChain y evaluación de al menos 20 consultas.",
+            "Indexación de 12 manuales con FAISS, reranking, citas por página/año y filtros contra prompt injection.",
+            "03",
         ),
     ]
 
