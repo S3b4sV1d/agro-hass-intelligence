@@ -207,6 +207,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pausa", type=float, default=4.0, help="segundos entre llamadas en vivo")
     parser.add_argument("--solo-recuperacion", action="store_true")
+    parser.add_argument("--consultas", type=Path, default=CONSULTAS,
+                        help="conjunto de consultas (por defecto eval_consultas.jsonl)")
     parser.add_argument("--salida", type=Path, default=RESULTADOS,
                         help="carpeta de resultados (por defecto la de la Fase 5)")
     args = parser.parse_args()
@@ -215,7 +217,7 @@ def main() -> int:
 
     from configs import settings
 
-    consultas = cargar_consultas()
+    consultas = cargar_consultas(args.consultas)
     t0 = time.perf_counter()
     recup = evaluar_recuperacion(consultas)
     _csv(recup, "eval_recuperacion.csv", args.salida)
@@ -226,7 +228,7 @@ def main() -> int:
         _csv(planilla_humana(consultas, resp), "planilla_juicio_humano.csv", args.salida)
     meta = {
         "ejecutado_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "n_consultas": len(consultas), "semilla": config.SEMILLA,
+        "n_consultas": len(consultas), "consultas": str(args.consultas.name), "semilla": config.SEMILLA,
         "llm": f"{settings.LLM_PROVIDER}:{settings.GEMINI_MODEL}",
         "nota_llm": "gemini-3.5-flash-lite ignora temperature (muestreo fijo del proveedor): respuestas no deterministas.",
         "indice": json.loads((config.INDICE_DIR / "meta.json").read_text(encoding="utf-8")),

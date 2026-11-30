@@ -21,7 +21,7 @@ y AGROSAVIA), se leyeron los metadatos `dc.rights` / `dc.rights.uri` a través d
 - El corpus se usa con fines académicos y no comerciales, lo que es compatible con las licencias CC BY-NC-* de AGROSAVIA. Los PDFs CC BY-NC-ND
   se redistribuyen sin modificar.
 
-## Corpus (10 documentos)
+## Corpus (12 documentos)
 
 | ID | Documento | Institución · año | Pág. (texto) | Tema | Licencia | En Git |
 |---|---|---|---|---|---|---|
@@ -34,20 +34,23 @@ y AGROSAVIA), se leyeron los metadatos `dc.rights` / `dc.rights.uri` a través d
 | `senasa_certificacion_hass_2014` | Certificación fitosanitaria de palta var. Hass destinada a la exportación, PRO-SCV-10 rev. 02 | SENASA Perú · 2014 | 39 (39) | Inspección para exportación | No declarada | No (script) |
 | `senasa_stenoma_2019` | Instructivo para el monitoreo preventivo de *Stenoma catenifer*, ITR-SARVF-02 | SENASA Perú · 2019 | 48 (48) | Protocolo de monitoreo | No declarada | No (script) |
 | `agrorural_bpa_palto` | Manual técnico de buenas prácticas agrícolas en el cultivo de palto | MINAG/AGRORURAL Perú · ~2010 [PENDIENTE] | 124 (123) | Manejo integral, enfermedades | No declarada | No (script) |
+| `agrosavia_mip_stenoma_heilipus_2023` | Manejo integrado de plagas de importancia económica y cuarentenaria del cultivo de aguacate: *Stenoma catenifer*, *Heilipus lauri* y *H. trifasciatus* | AGROSAVIA · 2023 | 122 (116) | Plagas cuarentenarias, monitoreo y muestreo | CC BY-NC-SA 4.0 | Sí |
+| `agrosavia_cosecha_poscosecha_2024` | Cosecha, poscosecha y agroindustria del aguacate Hass en Colombia (cap. VII) | AGROSAVIA · 2024 | 16 (15) | Cosecha, poscosecha y exportación | CC BY-NC-SA 4.0 | Sí |
 | `inia_pe_cultivo_palto_2012` | Cultivo del palto, Serie Folleto R.I. N.º 5-12 (Pozo Gerardini) | INIA Perú · 2012 | 16 (16) | Manejo general | Contradictoria (repositorio: CC BY-NC-ND 3.0 US; el PDF dice "Prohibida la reproducción total o parcial sin autorización") | No (script) |
 
 Las URLs de descarga, los handles de procedencia y los SHA-256 completos están en `manifest.json`.
 
 ### Procedencia (página de registro)
 - INIA Perú: https://hdl.handle.net/20.500.12955/1908 · https://hdl.handle.net/20.500.12955/166
-- AGROSAVIA: http://hdl.handle.net/20.500.12324/40456 · http://hdl.handle.net/20.500.12324/39497 · http://hdl.handle.net/20.500.12324/36946
+- AGROSAVIA: http://hdl.handle.net/20.500.12324/40456 · http://hdl.handle.net/20.500.12324/39497 · http://hdl.handle.net/20.500.12324/36946 ·
+  http://hdl.handle.net/20.500.12324/38694 · http://hdl.handle.net/20.500.12324/40457 (añadidos el 2026-11-29)
 - INIA Chile: https://hdl.handle.net/20.500.14001/7333
 - SENASA: sitio oficial `senasa.gob.pe` (URLs en el manifiesto).
 - AGRORURAL: copia en `sioc.minagricultura.gov.co` (Ministerio de Agricultura de Colombia). **URL original peruana [PENDIENTE]**.
 
 ## Advertencias y limitaciones
 1. **Número de página.** Los capítulos de AGROSAVIA son extractos de libros, así que la página del PDF no coincide con la página impresa
-   (Antioquia: impresas 93–103; Cauca: impresas 42–69). El RAG citará la **página del PDF (base 1)**. Este criterio se documentará en la Fase 3.
+   (Antioquia: impresas 93–103; Cauca: impresas 42–69; cosecha y poscosecha: impresas 104–119). El RAG citará la **página del PDF (base 1)**. Este criterio se documentará en la Fase 3.
 2. **Vigencia normativa.** Los procedimientos de SENASA (2010, 2014 y 2019) pueden haber sido actualizados. El de 2019 indica: "Esta versión está
    vigente en tanto esté publicada en la Intranet". El RAG los cita como documentos con fecha y no como norma vigente. **[PENDIENTE: confirmar
    la versión vigente]**
@@ -68,3 +71,18 @@ Las URLs de descarga, los handles de procedencia y los SHA-256 completos están 
 | SENASICA, "Manual de identificación de las principales plagas del aguacate" v.1 (2018, gob.mx) | Sin licencia declarada; centrado en insectos cuarentenarios de México, no en el manejo de Hass |
 | AGROSAVIA, "Manejo fitosanitario del cultivo del aguacate Hass: medidas para la temporada invernal" (hdl 20.500.12324/13508) | Metadatos de licencia y autoría ausentes en la API; no verificado |
 | Plegable de cosecha INIA Perú en `inia.gob.pe/wp-content/...` | URL con error 404; se reemplazó por la versión del repositorio (hdl 1908) |
+
+## Ampliación del 2026-11-29 (vigencia)
+Búsqueda en las API DSpace de INIA Perú, AGROSAVIA, PromPerú y SENASA (ítems de 2020 en adelante sobre palto/aguacate), con la
+misma verificación (descarga, `pypdf`, páginas con texto, `dc.rights.uri`, SHA-256) y medición del solapamiento con el corpus
+(fragmentos de 8 palabras compartidos). Se añadieron los dos documentos de AGROSAVIA (2023 y 2024; solapamiento < 1 %).
+
+| Candidato | Decisión |
+|---|---|
+| PromPerú, "Sesiones de inteligencia: frutas frescas (palta, uva, arándano)", enero 2026 (hdl 20.500.14152/7253) | No añadido por decisión del equipo: datos de mercado, fuera del objetivo de monitoreo e inspección. Acceso abierto sin licencia CC |
+| AGROSAVIA, "Identificación y manejo de enfermedades que afectan la calidad comercial del fruto" (2023, hdl 20.500.12324/38691) | 13,7 % de solapamiento con `agrosavia_enfermedades_cauca_2023` (duplicaría la recuperación) |
+| AGROSAVIA, "Costos para la producción de aguacate Hass en Antioquia" (2024, hdl 20.500.12324/40458) | Opcional; no añadido (económico, 5 páginas con texto) |
+| AGROSAVIA, "Estrategia de manejo integrado de insectos de importancia cuarentenaria" (2026, hdl 20.500.12324/41898) | Lámina de 1 página |
+| AGROSAVIA, "Reconocimiento de enfermedades del fruto de aguacate Hass" (2023, hdl 20.500.12324/39546) | Sin PDF en el repositorio |
+| INIA Perú, materiales de palto 2020-2021 (hdl 20.500.12955/1267, /1461, /1495) | Son videos (YouTube), sin PDF |
+

@@ -154,6 +154,37 @@
       "redistribuible": false,
       "sha256": "46f80cf46f40603cb856560497b05ba08b3748ca709afbc93f726ab1fcc93bc3",
       "paginas": 16
+    },
+    {
+      "id": "agrosavia_mip_stenoma_heilipus_2023",
+      "archivo": "agrosavia_mip_stenoma_heilipus_2023.pdf",
+      "titulo": "Manejo integrado de plagas de importancia económica y cuarentenaria del cultivo de aguacate Persea americana (Lauraceae): Stenoma catenifer (Lepidoptera: Depressariidae), Heilipus lauri y Heilipus trifasciatus (Coleoptera: Curculionidae)",
+      "autor": "Carabalí Muñoz, A.; Montes Prado, M.; Canacuán Nasamues, D. E.; Cuéllar Palacios, C. M.; Zapata Calero, J. C.; Rosero Murillo, R. A.",
+      "institucion": "AGROSAVIA (Colombia)",
+      "anio": "2023",
+      "tema": "plagas cuarentenarias y monitoreo (Stenoma catenifer, Heilipus)",
+      "url": "https://repository.agrosavia.co/server/api/core/bitstreams/04c154ea-cedc-4602-a057-65302f55a630/content",
+      "procedencia": "http://hdl.handle.net/20.500.12324/38694",
+      "licencia": "CC BY-NC-SA 4.0 (dc.rights.uri del repositorio)",
+      "redistribuible": true,
+      "sha256": "3f5b0fcaf288f5132e9fbbe50fce4b97d57d1da6970ee9c6c6a93d9227f96a0f",
+      "paginas": 122
+    },
+    {
+      "id": "agrosavia_cosecha_poscosecha_2024",
+      "archivo": "agrosavia_cosecha_poscosecha_2024.pdf",
+      "titulo": "Cosecha, poscosecha y agroindustria del aguacate Hass en Colombia (cap. VII de Modelo productivo para el cultivo de aguacate Hass en el departamento de Antioquia)",
+      "autor": "Rodríguez Fonseca, P. E.; Soto Vega, I. L.; Villamizar Gelvez, J. A.; Bedoya Ramírez, S. I.; Heredia, F.",
+      "institucion": "AGROSAVIA (Colombia)",
+      "anio": "2024",
+      "tema": "cosecha y poscosecha",
+      "url": "https://repository.agrosavia.co/server/api/core/bitstreams/4c0726d2-459b-45a5-9f35-bdbe7e889b12/content",
+      "procedencia": "http://hdl.handle.net/20.500.12324/40457",
+      "licencia": "CC BY-NC-SA 4.0 (dc.rights.uri del repositorio)",
+      "redistribuible": true,
+      "sha256": "62b6511e8aec414ca926d3f26fbd1fe1e8315532cfb72cdc26d5676ffca01669",
+      "paginas": 16,
+      "paginas_impresas": "104-119"
     }
   ]
 }
