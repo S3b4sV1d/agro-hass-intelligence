@@ -441,7 +441,9 @@ def inject_styles() -> None:
             padding: 18px 0 8px 0;
         }}
 
-        .agro-split-left h1.agro-split-title {{
+        .stApp [data-testid="stMarkdownContainer"] h1.agro-split-title,
+        .stApp .agro-split-left h1.agro-split-title,
+        .agro-split-left h1 {{
             font-family: 'Fraunces', Georgia, serif !important;
             color: #F5EEDF !important;
             font-size: clamp(32px, 3.25vw, 45px);
@@ -451,8 +453,10 @@ def inject_styles() -> None:
             margin: 0 0 18px 0;
         }}
 
-        .agro-split-left p.agro-split-subtitle {{
-            color: rgba(233, 220, 195, 0.88) !important;
+        .stApp [data-testid="stMarkdownContainer"] p.agro-split-subtitle,
+        .stApp .agro-split-left p.agro-split-subtitle,
+        .agro-split-left p {{
+            color: rgba(233, 220, 195, 0.90) !important;
             font-size: 16px;
             line-height: 1.56;
             max-width: 440px;
@@ -571,6 +575,8 @@ def inject_styles() -> None:
             height: auto;
             border-radius: 3px;
             object-fit: cover;
+            -webkit-mask-image: radial-gradient(ellipse at center, black 72%, transparent 100%);
+            mask-image: radial-gradient(ellipse at center, black 72%, transparent 100%);
         }}
 
         .agro-float-card {{
