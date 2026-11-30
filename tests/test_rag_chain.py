@@ -133,7 +133,8 @@ def test_cache_evita_segunda_llamada(monkeypatch: pytest.MonkeyPatch) -> None:
     segunda = responder_pregunta("misma pregunta")
     assert contador["n"] == 1
     assert segunda.respuesta == primera.respuesta
-    assert any("caché" in a for a in segunda.advertencias)
+    assert segunda.desde_cache is True and primera.desde_cache is False
+    assert not any("caché" in a for a in segunda.advertencias)  # no se muestra en el chat
 
 
 def test_cache_se_invalida_si_cambia_el_flujo_llm(monkeypatch: pytest.MonkeyPatch) -> None:

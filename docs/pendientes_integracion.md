@@ -44,8 +44,9 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
   ```
 - [x] **Dependencia nueva en `requirements.txt`:** `sentence-transformers==6.3.0` añadida.
 - [x] **Paso de arranque (README / manual técnico):** documentado `python -m src.rag.index` en `docs/MANUAL_TECNICO.md`.
-- [ ] **Latencia en la app:** la primera consulta RAG carga el modelo (algunos segundos). Sugerencia: llamar a
-  `src.rag.busqueda.cargar_indice` al iniciar Streamlit, con `st.cache_resource`.
+- [ ] **Latencia en la app:** la primera consulta RAG tarda **~38 s** (medido el 2026-11-29: carga de embeddings y
+  reranker). **Pedido:** al iniciar Streamlit llamar a `src.rag.retriever.precargar()` dentro de una función con
+  `@st.cache_resource` (no lanza excepciones; devuelve False sin índice).
 - [ ] Python: el `python` del PATH en la máquina de Integrante 4 es 3.14; se usa `.venv` con 3.13. Conviene
   documentar en el README la versión de Python soportada.
 

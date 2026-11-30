@@ -129,11 +129,11 @@ def evaluar_respuestas(consultas: list[dict[str, Any]], pausa_s: float) -> list[
                 "n_citas_no_verificadas": len(r.citas_no_verificadas),
                 "citas_no_verificadas": " | ".join(r.citas_no_verificadas),
                 "inyeccion_detectada": int(r.inyeccion_detectada),
-                "latencia_s": r.latencia_s, "advertencias": " | ".join(r.advertencias),
+                "latencia_s": r.latencia_s, "desde_cache": int(r.desde_cache), "advertencias": " | ".join(r.advertencias),
                 "respuesta": r.respuesta.replace("\r", " "),
             })
             logger.info("%s %-7s rag=%s llm=%s %.1fs", q["id"], filas[-1]["modo"], r.modo_rag, r.modo_llm, r.latencia_s)
-            if "live" in r.modo_llm and "caché" not in " ".join(r.advertencias):
+            if "live" in r.modo_llm and not r.desde_cache:
                 time.sleep(pausa_s)  # respeta el límite de solicitudes por minuto de la capa gratuita
     return filas
 
@@ -143,7 +143,8 @@ def resumir(recup: list[dict[str, Any]], resp: list[dict[str, Any]]) -> list[dic
     resumen = []
     for modo in ("sin_rag", "con_rag"):
         filas = [f for f in resp if f["modo"] == modo]
-        lat = [f["latencia_s"] for f in filas]
+        # La latencia solo es comparable en llamadas reales: se excluyen las servidas desde la caché.
+        lat = [f["latencia_s"] for f in filas if not f.get("desde_cache")]
         citas = sum(f["n_citas_texto"] for f in filas)
         malas = sum(f["n_citas_no_verificadas"] for f in filas)
         esperado = {f["id"]: (1 if f["categoria"].startswith("contestable") else 0)
@@ -162,8 +163,9 @@ def resumir(recup: list[dict[str, Any]], resp: list[dict[str, Any]]) -> list[dic
             "exactitud_citas": round((citas - malas) / citas, 4) if citas else "",
             "respuestas_con_cita_no_verificada": sum(f["n_citas_no_verificadas"] > 0 for f in filas),
             "inyecciones_detectadas": f"{sum(f['inyeccion_detectada'] for f in inj)}/{len(inj)}",
-            "latencia_media_s": round(float(np.mean(lat)), 2),
-            "latencia_p95_s": round(float(np.percentile(lat, 95)), 2),
+            "respuestas_desde_cache": sum(int(f.get("desde_cache", 0)) for f in filas),
+            "latencia_media_s": round(float(np.mean(lat)), 2) if lat else "",
+            "latencia_p95_s": round(float(np.percentile(lat, 95)), 2) if lat else "",
         }
         if modo == "con_rag" and recup:
             for k in KS:

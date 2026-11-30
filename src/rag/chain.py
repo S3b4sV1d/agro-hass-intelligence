@@ -60,6 +60,7 @@ class RespuestaRAG(BaseModel):
     usar_rag: bool = True
     latencia_s: float = Field(..., ge=0.0)
     advertencias: list[str] = Field(default_factory=list)
+    desde_cache: bool = Field(False, description="Respuesta del LLM leída de la caché local (latencia no comparable)")
 
 
 # --------------------------------------------------------------------------- citas
@@ -190,13 +191,17 @@ def responder_pregunta(
     ficha = dict(ficha_final or {})
     advertencias: list[str] = []
 
-    rag = recuperar(pregunta, usar_rag, top_k) if pregunta else {
-        "hay_respaldo": False, "fragmentos": [], "modo": "sin_respaldo", "motivo": "Consulta vacía."
-    }
+    # Defensa propia del RAG: la consulta no puede cambiar el rol ni anular salvaguardas (no se busca ni se llama al LLM).
+    inyeccion_consulta = bool(pregunta) and seguridad.es_inyeccion(pregunta)
+    if not pregunta or inyeccion_consulta:
+        motivo = "Consulta vacía." if not pregunta else "Consulta bloqueada por instrucciones incrustadas."
+        rag = {"hay_respaldo": False, "fragmentos": [], "modo": "sin_respaldo", "motivo": motivo}
+    else:
+        rag = recuperar(pregunta, usar_rag, top_k)
     if rag.get("modo") == "demo_provisional":
         advertencias.append("RAG en modo demo: los fragmentos no tienen valor documental.")
 
-    # Defensa propia del RAG: el contenido recuperado es dato; la consulta no puede cambiar el rol.
+    # El contenido recuperado es dato, nunca instrucción.
     seguros, excluidos = seguridad.filtrar_fragmentos(rag.get("fragmentos", []))
     excluidos = list(rag.get("fragmentos_excluidos") or []) + excluidos
     if excluidos:
@@ -204,11 +209,11 @@ def responder_pregunta(
         advertencias.append(
             f"Se excluyeron {len(excluidos)} fragmento(s) con instrucciones incrustadas: {', '.join(excluidos)}"
         )
-    inyeccion_consulta = bool(pregunta) and seguridad.es_inyeccion(pregunta)
 
     clave = _clave_cache("seguimiento", _modelo_llm(), pregunta, ficha, historial or [],
                          [f.get("chunk_id") for f in rag.get("fragmentos", [])], usar_rag)
     salida = None if inyeccion_consulta or not llm_app.has_valid_api_key() else _leer_cache(clave)
+    desde_cache = salida is not None
     if inyeccion_consulta:
         advertencias.append("La consulta contiene instrucciones para cambiar el rol o anular salvaguardas; no se envió al LLM.")
         salida = {
@@ -220,7 +225,7 @@ def responder_pregunta(
             "modo_llm": "bloqueo_seguridad",
         }
     elif salida is not None:
-        advertencias.append("Respuesta servida desde caché local.")
+        logger.info("Respuesta servida desde caché local.")  # detalle técnico: no se muestra en el chat
     else:
         salida = _llamar_con_reintentos(
             llm_app.responder_seguimiento,
@@ -257,6 +262,7 @@ def responder_pregunta(
         usar_rag=usar_rag,
         latencia_s=round(time.perf_counter() - t0, 3),
         advertencias=advertencias,
+        desde_cache=desde_cache,
     )
 
 

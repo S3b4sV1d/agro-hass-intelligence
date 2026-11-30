@@ -116,6 +116,23 @@ def _recuperar_desde_indice(consulta: str, top_k: int) -> dict[str, Any]:
     }
 
 
+def precargar() -> bool:
+    """Carga el índice, el modelo de embeddings y el reranker antes de la primera consulta.
+
+    La primera búsqueda de una sesión tarda ~35 s por la carga de modelos; llamar a esta función
+    al iniciar la app (p. ej., con ``st.cache_resource``) traslada ese costo al arranque.
+    Devuelve False si no hay índice (modo demo/sin respaldo); nunca lanza excepciones.
+    """
+    if config.RAG_MODO == "demo" or not indice_disponible():
+        return False
+    try:
+        _recuperar_desde_indice("monitoreo de plagas en palto Hass", 1)
+        return True
+    except Exception as exc:  # la precarga nunca debe impedir el arranque
+        logger.warning("No se pudo precargar el RAG: %s", exc)
+        return False
+
+
 def _normalizar_top_k(top_k: int | None) -> int:
     """Acota top_k al rango [1, RAG_TOP_K_MAX]; usa el valor por defecto si es None."""
     valor = config.RAG_TOP_K if top_k is None else int(top_k)
