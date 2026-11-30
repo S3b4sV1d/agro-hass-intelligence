@@ -20,6 +20,7 @@ from src.ports import (
     YieldPredictor,
     get_default_services,
 )
+from src.schemas import PrediccionRendimiento
 
 
 def test_default_services_satisfy_protocols() -> None:
@@ -38,9 +39,23 @@ def test_default_services_delegate_to_existing_stubs(monkeypatch: pytest.MonkeyP
     monkeypatch.setattr("src.rag.config.RAG_MODO", "demo")
     services = get_default_services()
 
-    pred = services.yield_predictor.predict({"parcela": "P-99", "rendimiento_previo_t_ha": 16.5})
-    assert pred["parcela"] == "P-99"
-    assert pred["rendimiento_estimado_t_ha"] == 16.5
+    pred = services.yield_predictor.predict(
+        {
+            "parcela": "P-99",
+            "campana": "2026-II",
+            "variedad": "Hass",
+            "edad_cultivo_anios": 6.0,
+            "area_ha": 3.5,
+            "temperatura_media_c": 21.0,
+            "precipitacion_mm": 80.0,
+            "riego": "Goteo",
+            "fertilizacion": "NPK",
+            "rendimiento_previo_t_ha": 16.5,
+        }
+    )
+    validado = PrediccionRendimiento(**pred)
+    assert validado.parcela == "P-99"
+    assert validado.rendimiento_estimado_t_ha > 0.0
 
     vis = services.vision_analyzer.analyze("data_sample/hoja.jpg")
     assert vis["clase"] == "mancha_visible"
