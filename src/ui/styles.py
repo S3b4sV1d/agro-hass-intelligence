@@ -378,8 +378,11 @@ def inject_styles() -> None:
             z-index: 10;
         }}
 
-        .agro-brand--hero {{
-            color: #FAF5EA !important;
+        .agro-brand.agro-brand--hero,
+        .agro-brand.agro-brand--hero span,
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) .agro-brand--hero,
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) .agro-brand--hero span {{
+            color: #FBF7EE !important;
         }}
 
         [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) button,
@@ -442,9 +445,12 @@ def inject_styles() -> None:
             max-width: 540px;
         }}
 
-        .agro-cinema-title {{
+        .stApp h1.agro-cinema-title,
+        [data-testid="stMarkdownContainer"] h1.agro-cinema-title,
+        .agro-cinema-stage h1.agro-cinema-title,
+        h1.agro-cinema-title {{
             font-family: 'Fraunces', Georgia, serif !important;
-            color: #FAF5EA !important;
+            color: #FBF7EE !important;
             font-size: clamp(34px, 3.5vw, 48px) !important;
             font-weight: 500 !important;
             line-height: 1.08 !important;
@@ -453,6 +459,8 @@ def inject_styles() -> None:
             text-shadow: 0 2px 14px rgba(32, 18, 9, 0.35);
         }}
 
+        [data-testid="stMarkdownContainer"] p.agro-cinema-lead,
+        .agro-cinema-stage p.agro-cinema-lead,
         .agro-cinema-lead {{
             color: rgba(233, 220, 195, 0.92) !important;
             font-size: 16.5px;
