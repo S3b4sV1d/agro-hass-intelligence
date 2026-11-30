@@ -28,7 +28,8 @@
 ## 2. Aporte: 10 consultas nuevas sobre los documentos añadidos (`eval_consultas_nuevos_docs.jsonl`)
 
 Redactadas leyendo el texto extraído de los PDF **antes** de construir el índice v4 (9 contestables con página de
-referencia y 1 control sin respaldo). Estado: respuestas calificadas por el Integrante 4 (sección siguiente); las páginas de referencia siguen siendo el borrador del asistente.
+referencia y 1 control sin respaldo). Estado: consultas y páginas de referencia revisadas y confirmadas sin cambios por el Integrante 4 el 2026-11-30 (cada pasaje
+se cotejó en el PDF); respuestas calificadas por el Integrante 4 (sección siguiente).
 
 | Métrica | Sin RAG | Con RAG |
 |---|---|---|
@@ -84,7 +85,6 @@ Sin RAG, N01–N09 son abstenciones: correctas en cuanto a fidelidad, pero sin c
 - **N04 muestra el costo del umbral conservador** (ya visto en E13/E14): la evidencia estaba recuperada, pero se descartó.
   Es un argumento más para recalibrar el umbral con un conjunto de desarrollo, no con este.
 - **N02 y N08** muestran límites de la generación y del fragmentado (párrafos a dos columnas), no de la licencia ni del corpus.
-- Conjunto pequeño (10 consultas redactadas por el asistente) y un único revisor, que es integrante del equipo, sin acuerdo
-  entre evaluadores ni revisión ciega del modo: las cifras de la sección 2 son indicativas. Las páginas de referencia de
-  `eval_consultas_nuevos_docs.jsonl` no fueron confirmadas una por una por una persona.
+- Conjunto pequeño (10 consultas redactadas por el asistente y revisadas por el Integrante 4) y un único revisor, que es
+  integrante del equipo, sin acuerdo entre evaluadores ni revisión ciega del modo: las cifras de la sección 2 son indicativas.
 - Respaldo del índice anterior (10 documentos) para reproducir v2/v3: se reconstruye con el manifiesto del commit `dee1639`.
