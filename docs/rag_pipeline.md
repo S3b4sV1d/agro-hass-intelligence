@@ -24,11 +24,12 @@ El índice se guarda en `src/rag/indice/` (no se versiona) con `index.faiss`, `f
 | Índice | FAISS `IndexFlatIP` (búsqueda exacta; coseno sobre vectores normalizados) | `src/rag/index.py` |
 | Recuperación | Top-20 candidatos por coseno → reranking con `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` → top-k (4 por defecto) | `src/rag/busqueda.py` |
 | Respaldo | `hay_respaldo = True` si el logit del cross-encoder del mejor fragmento es ≥ `RAG_UMBRAL_RERANK` (−0.263); solo se devuelven los fragmentos que superan el umbral | `src/rag/retriever.py` |
+| Seguridad | Se excluyen los fragmentos con instrucciones incrustadas (`src/rag/seguridad.py`) y se listan en `fragmentos_excluidos` | `retriever.py` |
 
 ## Selección de modelo (conjunto de desarrollo)
 - Conjunto: `docs/evaluacion/dev_seleccion.jsonl`, con 20 consultas contestables (documento y página de referencia tomados del texto
   de los fragmentos) y 10 sin respaldo. **Es distinto del conjunto de evaluación de la Fase 5.** Lo redactó el asistente a partir del
-  texto del corpus y está pendiente de la revisión humana del Integrante 4.
+  texto del corpus.
 - Candidatos: `multilingual-e5-small`, `paraphrase-multilingual-MiniLM-L12-v2` y `multilingual-e5-base`, cada uno con y sin reranking.
 - Resultados (dos ejecuciones independientes dieron las mismas métricas de recuperación):
 
@@ -60,6 +61,9 @@ El índice se guarda en `src/rag/indice/` (no se versiona) con `index.faiss`, `f
   "inspección por manchas foliares" queda sin respaldo (mejor logit −1.77). El agente trata ese caso como incertidumbre alta y
   pide revisión humana.
 - Ambos umbrales se configuran por entorno (`RAG_UMBRAL_RERANK` y `RAG_UMBRAL` si `RAG_RERANK=false`).
+- **Corpus ampliado (2026-11-30):** con 12 documentos la brecha de desarrollo pasó a (−0.750, 0.626) y su punto medio a −0.062.
+  Se mantiene −0.263, que sigue dentro de la brecha; ningún umbral corrige los fallos de evaluación (N04, E13, E14) sin errores
+  en desarrollo. Detalle en `docs/evaluacion/RESULTADOS_v4.md`, sección 4.
 
 ## Cadena LLM (Fase 4) · `src/rag/chain.py`
 Para que la evaluación ejecute el mismo flujo que la app, la generación se **delega** a `src/agents/llm.py`
@@ -80,8 +84,16 @@ Para que la evaluación ejecute el mismo flujo que la app, la generación se **d
   `fallback_por_error_api`; caché en disco de las respuestas en vivo (`src/rag/cache/`, no versionada) para no
   gastar la cuota en reejecuciones; las consultas vacías no recuperan y piden aclaración; un índice ausente se maneja
   en `retriever.py`.
-- **Inyección:** el chat filtra los fragmentos con el detector de `llm.py`; `generar_ficha` aplica el mismo filtro
-  antes de sintetizar y fuerza la aprobación humana.
+- **Inyección (dos capas):** el detector por frases de `llm.py` y el detector propio `src/rag/seguridad.py`, que busca
+  categorías de señal (texto dirigido al modelo, cambio de rol, "a partir de ahora" + anulación de salvaguardas). Se aplica en
+  el retriever y en `chain.py`; una consulta con inyección se bloquea antes de recuperar y no llega al LLM. Calibrado con
+  `dev_inyeccion.jsonl` (12/12 detectadas, 0/10 falsos positivos) y 0 falsos positivos en los 1290 fragmentos del índice.
+- **Vigencia:** cada fuente lleva su año (`archivo.pdf p.N (2010)`). Si la consulta pide datos actuales (precio, mercado,
+  "este año", "vigente") y la fuente más reciente tiene más de `RAG_ANTIGUEDAD_MAX_ANIOS` (3) años, se advierte que el corpus
+  no tiene datos actuales.
+- **Caché versionada:** la clave incluye una huella del código de `llm.py`; si cambia el prompt, no se sirven respuestas
+  viejas. `RespuestaRAG.desde_cache` permite excluir esas respuestas de la latencia.
+- **Precarga:** `retriever.precargar()` carga índice y modelos al iniciar (primera consulta: ~38 s → ~2 s).
 - **Privacidad:** en la capa gratuita de Gemini, Google usa el contenido para mejorar sus productos ("Used to improve
   our products: Yes"). Solo se envían la pregunta, los fragmentos públicos del corpus y la ficha calculada; nunca
   datos personales.
@@ -97,4 +109,13 @@ Para que la evaluación ejecute el mismo flujo que la app, la generación se **d
    SENASA") no se detecta; esas respuestas se revisan a mano en la Fase 5 (fidelidad).
 7. El *fallback* determinista de `llm.py` transcribe el fragmento completo y, sin ficha, siempre pide "ejecutar
    primero el análisis", incluso para preguntas puramente documentales.
-8. La defensa contra inyección es por patrones (regex); no detecta paráfrasis nuevas. Se medirá en la Fase 5.
+8. La defensa contra inyección es heurística: detecta categorías de señal, no cualquier paráfrasis. En la evaluación detectó
+   4/4, pero el diseño conocía esos casos (no es una prueba ciega; ver `RESULTADOS_v3.md`).
+
+## Historial de evaluaciones
+| Versión | Cambio | Documento |
+|---|---|---|
+| Fase 5 | Primera evaluación (26 consultas, 10 documentos) | `docs/evaluacion/RESULTADOS_fase5.md` |
+| v2 | Mismo sistema con el prompt vigente de `llm.py` (delimitadores `<fragmento>`) | `RESULTADOS_v2.md` |
+| v3 | Detector de inyección propio: 2/4 → 4/4 | `RESULTADOS_v3.md` |
+| v4 | Corpus de 12 documentos; 10 consultas nuevas revisadas y calificadas por el Integrante 4 | `RESULTADOS_v4.md` |

@@ -88,3 +88,24 @@ Sin RAG, N01–N09 son abstenciones: correctas en cuanto a fidelidad, pero sin c
 - Conjunto pequeño (10 consultas redactadas por el asistente y revisadas por el Integrante 4) y un único revisor, que es
   integrante del equipo, sin acuerdo entre evaluadores ni revisión ciega del modo: las cifras de la sección 2 son indicativas.
 - Respaldo del índice anterior (10 documentos) para reproducir v2/v3: se reconstruye con el manifiesto del commit `dee1639`.
+
+## 4. Umbral de respaldo con el corpus ampliado (análisis del 2026-11-30)
+
+Puntaje máximo del reranker (logit) por consulta con el índice de 12 documentos:
+
+| Conjunto | Sin respaldo (máximo) | Contestables (mínimo) |
+|---|---|---|
+| Desarrollo (`dev_seleccion.jsonl`) | dev28: −0.750 (con 10 documentos era −1.152, dev21) | dev16: 0.626 |
+| Evaluación (26 + 10) | S01: −0.456 | E14: −4.790; E13: −2.422; N04: −1.076; E07: −0.262 |
+
+- **El conjunto de desarrollo no puede elegir un umbral mejor:** cualquier valor en la brecha (−0.750, 0.626) separa el
+  100 % de desarrollo. El umbral vigente (−0.263) sigue dentro de ella.
+- **Corrimiento:** con el corpus ampliado, la regla original (punto medio de la brecha) daría −0.062. **Decisión del
+  Integrante 4: mantener −0.263**, porque ambos valores son igual de óptimos en desarrollo y cambiarlo no corrige ningún
+  fallo. El análisis se hizo después de ver los puntajes de evaluación, así que no se usa para elegir un valor nuevo.
+- **Ningún umbral corrige los fallos sin errores en desarrollo:** N04 requeriría < −1.076 (aceptaría dev28); E13, < −2.42
+  (aceptaría S03 y N10); E14, < −4.79. El problema está en el puntaje del reranker para preguntas abiertas o con vocabulario
+  distinto al del documento, no en el umbral.
+- **Fragilidad:** E07 supera el umbral por 0.001. Una variación mínima del modelo o del corpus puede cambiar su decisión.
+- Trabajo futuro: un conjunto de desarrollo más difícil e independiente (preguntas abiertas y paráfrasis), o reformular la
+  consulta antes del reranking.

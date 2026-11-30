@@ -3,14 +3,19 @@
 ## 4.x.1 Obtención del corpus y licencias
 Se buscaron documentos técnicos sobre manejo, inspección y sanidad del palto en repositorios institucionales (INIA Perú,
 SENASA, AGRORURAL, AGROSAVIA e INIA Chile). Para cada uno se registraron la URL, la página de procedencia, la licencia, el
-SHA-256 y la fecha de acceso (2026-11-26) en `docs/corpus/manifest.json`. El corpus final tiene **10 documentos**:
+SHA-256 y la fecha de acceso (2026-11-26; ampliación del 2026-11-30) en `docs/corpus/manifest.json`. El corpus final tiene
+**12 documentos**:
 
-- **5 con licencia o permiso explícito** se versionan en el repositorio: INIA Perú (CC BY 4.0), tres de AGROSAVIA
+- **7 con licencia o permiso explícito** se versionan en el repositorio: INIA Perú (CC BY 4.0), cinco de AGROSAVIA
   (CC BY-NC-SA 4.0 y CC BY-NC-ND 4.0) e INIA Chile ("permitida su reproducción citando la fuente").
 - **5 sin licencia declarada o con licencia contradictoria** no se redistribuyen: se descargan desde la fuente oficial con
   `python -m src.rag.descargar_corpus`, que solo acepta un archivo si su SHA-256 coincide con el del manifiesto.
 - Se evaluaron y descartaron 6 candidatos (autoría privada, PDF escaneado sin texto, "todos los derechos reservados" o
   URL caída).
+- **Ampliación por vigencia (2026-11-30):** se consultaron las API de los repositorios de INIA Perú, AGROSAVIA, PromPerú y
+  SENASA (ítems de 2020 en adelante) y se añadieron dos documentos de AGROSAVIA (2023 y 2024) con licencia CC BY-NC-SA y
+  menos del 1 % de texto en común con el corpus. Un informe de mercado de PromPerú (2026) se descartó por estar fuera del
+  objetivo de monitoreo e inspección; otros candidatos, por duplicar contenido, no tener PDF o ser láminas de una página.
 
 ## 4.x.2 Preparación de los datos (ingesta)
 1. **Extracción** del texto por página con `pypdf`; se conserva la página del PDF (base 1) para citar.
@@ -22,7 +27,7 @@ SHA-256 y la fecha de acceso (2026-11-26) en `docs/corpus/manifest.json`. El cor
    para que la cita documento-página sea exacta.
 5. **Identificador estable:** `<documento>:p<página>:c<índice>` y SHA-1 del texto; el proceso es determinista.
 
-Resultado: **1009 fragmentos**.
+Resultado: **1290 fragmentos** (1009 antes de la ampliación).
 
 ## 4.x.3 Representación, índice y recuperación
 - **Embeddings:** `intfloat/multilingual-e5-base` (revisión fijada `d128750…`), ejecutado localmente en CPU, con prefijos
@@ -54,8 +59,13 @@ preguntas de ejemplo de la consigna. (Resultados en el Cap. VI.)
   síntesis determinista (modo demo sin conexión).
 - **Verificación de citas por código:** cada cita `archivo.pdf p.N` del texto generado se contrasta con los fragmentos
   recuperados; las que no coinciden se marcan como no verificadas.
-- **Contenido recuperado como dato:** los fragmentos con instrucciones incrustadas se excluyen mediante el detector por
-  patrones del agente; si se excluye alguno, se exige aprobación humana.
+- **Contenido recuperado como dato:** los fragmentos con instrucciones incrustadas se excluyen con dos detectores: el de
+  frases fijas del agente y uno propio del RAG (`src/rag/seguridad.py`), que busca categorías de señal (texto dirigido al
+  modelo, cambio de rol, "a partir de ahora" combinado con anular la revisión humana). Se calibró con un conjunto aparte de 12
+  inyecciones y 10 textos legítimos parecidos, y no marca ninguno de los fragmentos del corpus. Una consulta con inyección se
+  bloquea sin recuperar ni llamar al LLM; si se excluye algún fragmento de la ficha, se exige aprobación humana.
+- **Vigencia de las fuentes:** cada cita muestra el año de publicación; si la pregunta pide datos actuales y la fuente más
+  reciente tiene más de 3 años, el sistema advierte que el corpus no contiene datos actuales.
 - **Fallos:** reintentos con espera exponencial ante errores de la API, caché local de respuestas, manejo de consultas
   vacías y de índice ausente.
 - **Privacidad:** en la capa gratuita, el proveedor puede usar el contenido para mejorar sus productos, por lo que solo se

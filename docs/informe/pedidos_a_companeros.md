@@ -3,15 +3,14 @@
 > No se redactan resultados ajenos. Cada pedido indica el **archivo o evidencia** que permite verificar la cifra.
 
 ## Integrante 1 · Líder / integración (LangGraph, Streamlit, n8n)
-**Correcciones de código** (detalle en `docs/pendientes_integracion.md`):
-1. **URGENTE:** `GEMINI_MODEL` por defecto a `gemini-3.5-flash-lite` (`gemini-2.5-flash` se apaga el 1/12/2026).
-2. **URGENTE:** en `responder_seguimiento`, usar `msg.text` en lugar de `str(msg.content)`. Con Gemini 3.x, el chat muestra la
-   representación cruda de los bloques.
-3. **URGENTE:** las pruebas `test_contrato_rag` y `test_default_services_delegate_to_existing_stubs` fallan con el índice
-   real; deben fijar `RAG_MODO=demo` o validar solo el contrato.
-4. Que el chat de seguimiento use `src.rag.chain.responder_pregunta`, que recupera para cada pregunta.
-5. Filtrar la inyección también en `sintetizar_alerta`; delimitar los fragmentos en el prompt.
-6. `.env.example`: variables `RAG_*`; `requirements.txt`: `sentence-transformers==6.3.0`; README: `python -m src.rag.index`.
+**Correcciones de código** (detalle en `docs/pendientes_integracion.md`). Los puntos 1–6 del pedido original quedaron
+**resueltos en `main` (`ddb4e3e`, 2026-11-28)**: modelo por defecto `gemini-3.5-flash-lite`, normalización de la salida de
+Gemini 3.x, pruebas de contrato con `RAG_MODO=demo`, chat con `responder_pregunta`, filtro de inyección en la síntesis,
+delimitadores `<fragmento>`, variables `RAG_*`, dependencia y paso de índice documentados. Pendientes (opcionales):
+1. Llamar a `src.rag.retriever.precargar()` al iniciar Streamlit con `@st.cache_resource` (primera consulta: ~38 s → ~2 s).
+2. Forzar `requiere_aprobacion_humana=True` en la síntesis si `rag["fragmentos_excluidos"]` no está vacío.
+3. Incluir `anio="..."` en la etiqueta `<fragmento>` para que el LLM mencione la fecha de la fuente; añadir
+   `RAG_ANTIGUEDAD_MAX_ANIOS=3` a `.env.example`.
 
 **Corrección de referencia:** en `docs/CAPITULO_V_IMPLEMENTACION.md`, la cita de Vizniuk et al. (2025) tiene 3 autores, pero
 según Crossref son 6 (faltan Siwocha, A., Xiao, M. y Smoląg, J.), con volumen 15(2), pp. 115–146. Usar la versión de

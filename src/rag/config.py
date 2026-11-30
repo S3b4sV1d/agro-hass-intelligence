@@ -60,6 +60,8 @@ RAG_CANDIDATOS_RERANK = 20
 # contestables >= 0.626), mientras que el coseno tuvo solapamiento. Se usa el punto medio
 # de esa brecha (-0.263, columna umbral_rerank de seleccion_embeddings.csv) para no
 # sesgar la decisión hacia ninguna de las dos clases.
+# Con el corpus ampliado a 12 documentos (2026-11-30) la brecha de desarrollo pasó a (-0.750, 0.626);
+# -0.263 sigue dentro de ella y se mantiene (ver docs/evaluacion/RESULTADOS_v4.md, sección 4).
 RAG_UMBRAL_RERANK = float(os.getenv("RAG_UMBRAL_RERANK", "-0.263"))
 
 SEMILLA = 42
