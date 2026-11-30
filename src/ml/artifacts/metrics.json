@@ -1,0 +1,80 @@
+{
+  "modelo_usado": "RandomForestRegressor",
+  "q_conformal_90": 9.1936,
+  "alpha": 0.1,
+  "mae_esperado_t_ha": 4.2269,
+  "metricas_test_2024": {
+    "MAE": 4.2269,
+    "RMSE": 5.4444,
+    "R2": 0.2722
+  },
+  "cobertura_empirica_mitad_evaluacion": 0.9164,
+  "n_lugares_calibracion": 609,
+  "n_lugares_evaluacion": 610,
+  "ancho_intervalo_t_ha": 18.3871,
+  "mae_cv_2023_por_modelo": {
+    "Regresión lineal": 5.3111,
+    "RandomForestRegressor": 5.0922,
+    "HistGradientBoostingRegressor": 5.1293
+  },
+  "hiperparametros": {
+    "RandomForestRegressor": {
+      "modelo__n_estimators": 300,
+      "modelo__min_samples_leaf": 3,
+      "modelo__max_features": 0.5,
+      "modelo__max_depth": 12
+    },
+    "HistGradientBoostingRegressor": {
+      "modelo__min_samples_leaf": 20,
+      "modelo__max_leaf_nodes": 31,
+      "modelo__max_iter": 300,
+      "modelo__max_depth": 3,
+      "modelo__learning_rate": 0.03,
+      "modelo__l2_regularization": 5.0
+    }
+  },
+  "features": [
+    "area_ha",
+    "altitud_msnm",
+    "lat",
+    "lon",
+    "temperatura_media_c",
+    "precipitacion_mm",
+    "provincia"
+  ],
+  "campos_contrato_no_usados": [
+    "edad_cultivo_anios",
+    "riego",
+    "fertilizacion",
+    "rendimiento_previo_t_ha"
+  ],
+  "anio_train": 2023,
+  "anio_test": 2024,
+  "filas": {
+    "train": 936,
+    "test": 1219
+  },
+  "lugares": {
+    "train": 936,
+    "test": 1219,
+    "test_conocidos_en_train": 796,
+    "filas_test_conocidos": 796,
+    "filas_test_nuevos": 423
+  },
+  "validacion_contrato": {
+    "filas": 2155,
+    "filas_invalidas": 0,
+    "duplicados_parcela_campana": 0,
+    "nulos_objetivo": 0,
+    "nulos_altitud": 7
+  },
+  "semilla": 42,
+  "versiones": {
+    "sklearn": "1.9.1",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3",
+    "python": "3.13.18"
+  },
+  "fecha_entrenamiento_utc": "2026-11-30 20:03",
+  "datos": "REALES: SENASA (lugares de producción de palta Hass, Ica 2023-2024) + NASA POWER"
+}
