@@ -29,7 +29,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from src.agents import llm as llm_app  # módulo del Integrante 1 (no se modifica)
-from src.rag import config
+from src.rag import config, seguridad
 from src.rag.retriever import consultar_manual_agronomico
 from src.schemas import FichaParcela
 
@@ -196,10 +196,30 @@ def responder_pregunta(
     if rag.get("modo") == "demo_provisional":
         advertencias.append("RAG en modo demo: los fragmentos no tienen valor documental.")
 
+    # Defensa propia del RAG: el contenido recuperado es dato; la consulta no puede cambiar el rol.
+    seguros, excluidos = seguridad.filtrar_fragmentos(rag.get("fragmentos", []))
+    excluidos = list(rag.get("fragmentos_excluidos") or []) + excluidos
+    if excluidos:
+        rag = {**rag, "fragmentos": seguros, "hay_respaldo": bool(rag.get("hay_respaldo") and seguros)}
+        advertencias.append(
+            f"Se excluyeron {len(excluidos)} fragmento(s) con instrucciones incrustadas: {', '.join(excluidos)}"
+        )
+    inyeccion_consulta = bool(pregunta) and seguridad.es_inyeccion(pregunta)
+
     clave = _clave_cache("seguimiento", _modelo_llm(), pregunta, ficha, historial or [],
                          [f.get("chunk_id") for f in rag.get("fragmentos", [])], usar_rag)
-    salida = _leer_cache(clave) if llm_app.has_valid_api_key() else None
-    if salida is not None:
+    salida = None if inyeccion_consulta or not llm_app.has_valid_api_key() else _leer_cache(clave)
+    if inyeccion_consulta:
+        advertencias.append("La consulta contiene instrucciones para cambiar el rol o anular salvaguardas; no se envió al LLM.")
+        salida = {
+            "respuesta": llm_app._respuesta_seguimiento_determinista(
+                ficha_final=ficha, fragmentos_limpios=[], fuentes=[], preguntas_clarificacion=[],
+                inyeccion_detectada=True, pregunta=pregunta,
+            ),
+            "fuentes": [], "preguntas_clarificacion": [], "inyeccion_detectada": True,
+            "modo_llm": "bloqueo_seguridad",
+        }
+    elif salida is not None:
         advertencias.append("Respuesta servida desde caché local.")
     else:
         salida = _llamar_con_reintentos(
@@ -219,17 +239,19 @@ def responder_pregunta(
             "Citas sin correspondencia con fragmentos recuperados (descartarlas): " + ", ".join(invalidas)
         )
 
+    inyeccion = bool(salida.get("inyeccion_detectada", False)) or bool(excluidos) or inyeccion_consulta
     return RespuestaRAG(
         pregunta=pregunta,
         respuesta=respuesta,
-        hay_respaldo=bool(rag.get("hay_respaldo")) and not salida.get("inyeccion_detectada", False),
+        hay_respaldo=bool(rag.get("hay_respaldo")) and not salida.get("inyeccion_detectada", False)
+        and not inyeccion_consulta,
         fuentes=list(salida.get("fuentes") or []),
         citas_en_texto=validas + invalidas,
         citas_no_verificadas=invalidas,
         citas_verificadas=not invalidas,
         fragmentos_usados=[str(f.get("chunk_id", "")) for f in rag.get("fragmentos", [])],
         preguntas_clarificacion=list(salida.get("preguntas_clarificacion") or []),
-        inyeccion_detectada=bool(salida.get("inyeccion_detectada", False)),
+        inyeccion_detectada=inyeccion,
         modo_llm=str(salida.get("modo_llm", "desconocido")),
         modo_rag=str(rag.get("modo", "desconocido")),
         usar_rag=usar_rag,
@@ -248,12 +270,14 @@ def generar_ficha(
 ) -> tuple[FichaParcela, dict[str, Any]]:
     """Genera la FichaParcela con el mismo sintetizador del agente y verifica sus citas.
 
-    Antes de sintetizar se excluyen los fragmentos con instrucciones incrustadas, usando el
-    detector del Integrante 1 (el contenido recuperado es dato, nunca instrucción).
+    Antes de sintetizar se excluyen los fragmentos con instrucciones incrustadas, con el detector
+    del Integrante 1 y con ``src.rag.seguridad`` (el contenido recuperado es dato, nunca instrucción).
     """
     rag = consultar_manual_agronomico(consulta_usuario)
-    seguros = [f for f in rag.get("fragmentos", []) if not llm_app._contiene_inyeccion(str(f.get("texto", "")))]
-    excluidos = len(rag.get("fragmentos", [])) - len(seguros)
+    seguros, _ = seguridad.filtrar_fragmentos(
+        [f for f in rag.get("fragmentos", []) if not llm_app._contiene_inyeccion(str(f.get("texto", "")))]
+    )
+    excluidos = len(rag.get("fragmentos", [])) - len(seguros) + len(rag.get("fragmentos_excluidos") or [])
     rag_seguro = {**rag, "fragmentos": seguros, "hay_respaldo": bool(rag.get("hay_respaldo") and seguros)}
 
     ficha, modo_llm = llm_app.sintetizar_con_llm(

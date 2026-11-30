@@ -25,7 +25,7 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
   **Resuelto:** fijado `monkeypatch.setattr("src.rag.config.RAG_MODO", "demo")` tanto en `tests/test_contracts.py::test_contrato_rag` como en `tests/test_ports_and_logging.py::test_default_services_delegate_to_existing_stubs`.
 - [x] **`test_contrato_n8n_payload` usa la cita `Manual_Palta_Hass_INIA.pdf p.24`**, que corresponde a un
   documento inexistente heredado del stub original. **Resuelto:** reemplazada por `inia_pe_cosecha_hass_2011.pdf p.12` (documento real del corpus).
-- [ ] **Claves extra en la salida RAG (no rompen `ConsultaRAG`):** `modo`, `motivo` y, por fragmento,
+- [ ] **Claves extra en la salida RAG (no rompen `ConsultaRAG`):** `modo`, `motivo`, `fragmentos_excluidos` (desde 2026-11-29) y, por fragmento,
   `chunk_id` y `score`. Propuesta opcional: incorporarlas a `schemas.py` como campos opcionales en una futura
   versión del contrato. No es bloqueante.
 - [x] **Mostrar el modo RAG en la UI:** si `rag["modo"] == "demo_provisional"`, `app.py` ahora muestra un aviso informativo indicando que los fragmentos mostrados no tienen valor documental.
@@ -65,3 +65,11 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
 - [x] **Resuelto en la Fase 4:** `src/rag/chain.py` importa `src/agents/llm.py` sin modificarlo
   (`responder_seguimiento`, `sintetizar_con_llm`, `_contiene_inyeccion`). Si Integrante 1 cambia esas firmas, hay que avisar.
 - [x] **Confirmado (Fase 4):** `src/agents/llm.py` se mantiene como punto único de síntesis y se preservaron todas sus firmas públicas.
+
+## Detector propio del RAG (2026-11-29, informativo)
+
+- [ ] `src/rag/seguridad.py` excluye en `consultar_manual_agronomico` los fragmentos con instrucciones incrustadas
+  parafraseadas (que el regex de `llm._contiene_inyeccion` no detecta) y los lista en `fragmentos_excluidos`. La ficha del
+  agente se beneficia sin cambios en `llm.py`. **Sugerencia opcional:** si `rag["fragmentos_excluidos"]` no está vacío, que
+  el nodo de síntesis fuerce `requiere_aprobacion_humana=True` (hoy solo lo hace `chain.generar_ficha`). Resultados en
+  `docs/evaluacion/RESULTADOS_v3.md`.

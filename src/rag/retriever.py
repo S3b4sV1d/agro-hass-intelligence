@@ -4,6 +4,8 @@ Contrato de salida: ``src.schemas.ConsultaRAG`` (congelado). Se añaden claves e
 opcionales que Pydantic ignora al validar el contrato:
     - nivel superior: ``modo`` (demo_provisional | indice | sin_respaldo) y ``motivo``.
     - por fragmento: ``chunk_id`` y ``score`` (se llenarán con el índice real, Fase 3).
+    - ``fragmentos_excluidos``: ``chunk_id`` descartados por ``src.rag.seguridad`` (instrucciones
+      incrustadas); el contenido recuperado es dato, nunca instrucción.
 
 Con índice (``python -m src.rag.index``): recupera top-k fragmentos reales y declara
 ``hay_respaldo=False`` si la similitud máxima no alcanza ``RAG_UMBRAL``.
@@ -17,6 +19,7 @@ import logging
 from typing import Any
 
 from src.rag import config
+from src.rag.seguridad import filtrar_fragmentos
 from src.schemas import ConsultaRAG
 
 logger = logging.getLogger(__name__)
@@ -98,11 +101,18 @@ def _recuperar_desde_indice(consulta: str, top_k: int) -> dict[str, Any]:
         for r in resultados
         if senal(r) >= umbral
     ]
+    fragmentos, excluidos = filtrar_fragmentos(fragmentos)
+    if excluidos:
+        logger.warning("Fragmentos excluidos por instrucciones incrustadas: %s", ", ".join(excluidos))
+    if not fragmentos:
+        return {**_sin_respaldo("Sin respaldo documental: los fragmentos pertinentes contenían instrucciones "
+                                "incrustadas y se excluyeron."), "fragmentos_excluidos": excluidos}
     return {
         "hay_respaldo": True,
         "fragmentos": fragmentos,
         "modo": MODO_INDICE,
         "motivo": f"{len(fragmentos)} fragmento(s) con {nombre} >= {umbral:.3f}.",
+        "fragmentos_excluidos": excluidos,
     }
 
 

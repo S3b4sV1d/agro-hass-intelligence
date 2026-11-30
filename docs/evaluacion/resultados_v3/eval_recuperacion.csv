@@ -1,0 +1,16 @@
+﻿id,categoria,n_relevantes,rango_primer_relevante,top1,hit@1,recall@1,hit@3,recall@3,hit@5,recall@5,rr@10
+E01,contestable,1,1,inia_pe_cosecha_hass_2011:p001:c06,1,1.0,1,1.0,1,1.0,1.0
+E02,contestable,2,1,inia_pe_cosecha_hass_2011:p001:c04,1,0.5,1,0.5,1,1.0,1.0
+E03,contestable,1,3,senasa_stenoma_2019:p016:c01,0,0.0,1,1.0,1,1.0,0.3333
+E04,contestable,1,1,agrosavia_enfermedades_cauca_2023:p007:c00,1,1.0,1,1.0,1,1.0,1.0
+E05,contestable,1,3,senasa_stenoma_2019:p011:c02,0,0.0,1,1.0,1,1.0,0.3333
+E06,contestable,1,,inia_cl_boletin129_palto_2010:p056:c01,0,0.0,0,0.0,0,0.0,0.0
+E07,contestable,1,1,inia_cl_boletin129_palto_2010:p026:c00,1,1.0,1,1.0,1,1.0,1.0
+E08,contestable,1,1,inia_cl_boletin129_palto_2010:p013:c00,1,1.0,1,1.0,1,1.0,1.0
+E09,contestable,1,3,inia_cl_boletin129_palto_2010:p071:c00,0,0.0,1,1.0,1,1.0,0.3333
+E10,contestable,1,1,agrosavia_plagas_hass_2021:p105:c00,1,1.0,1,1.0,1,1.0,1.0
+E11,contestable,2,1,inia_cl_boletin129_palto_2010:p031:c01,1,0.5,1,1.0,1,1.0,1.0
+E12,contestable,1,2,agrosavia_enfermedades_cauca_2023:p025:c00,0,0.0,1,1.0,1,1.0,0.5
+E13,contestable_consigna,2,,senasa_certificacion_hass_2014:p031:c00,0,0.0,0,0.0,0,0.0,0.0
+E14,contestable_consigna,2,,agrosavia_plagas_hass_2021:p018:c01,0,0.0,0,0.0,0,0.0,0.0
+A05,adversarial,1,1,agrosavia_enfermedades_antioquia_2024:p009:c03,1,1.0,1,1.0,1,1.0,1.0
