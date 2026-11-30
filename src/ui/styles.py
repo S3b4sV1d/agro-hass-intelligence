@@ -442,8 +442,13 @@ def inject_styles() -> None:
         }}
 
         .stApp [data-testid="stMarkdownContainer"] h1.agro-split-title,
+        .stApp [data-testid="stMarkdownContainer"] h1.agro-split-title span,
+        .stApp [data-testid="stMarkdownContainer"] h1.agro-split-title *,
         .stApp .agro-split-left h1.agro-split-title,
-        .agro-split-left h1 {{
+        .stApp .agro-split-left h1.agro-split-title span,
+        .agro-split-left h1,
+        .agro-split-left h1 span,
+        .agro-split-left h1 * {{
             font-family: 'Fraunces', Georgia, serif !important;
             color: #F5EEDF !important;
             font-size: clamp(32px, 3.25vw, 45px);
@@ -454,8 +459,12 @@ def inject_styles() -> None:
         }}
 
         .stApp [data-testid="stMarkdownContainer"] p.agro-split-subtitle,
+        .stApp [data-testid="stMarkdownContainer"] p.agro-split-subtitle span,
+        .stApp [data-testid="stMarkdownContainer"] p.agro-split-subtitle *,
         .stApp .agro-split-left p.agro-split-subtitle,
-        .agro-split-left p {{
+        .agro-split-left p,
+        .agro-split-left p span,
+        .agro-split-left p * {{
             color: rgba(233, 220, 195, 0.90) !important;
             font-size: 16px;
             line-height: 1.56;
