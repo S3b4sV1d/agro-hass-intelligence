@@ -125,12 +125,14 @@ def inject_styles() -> None:
             font-weight: 400;
         }}
 
-        [data-testid="stHeader"] {{
+        [data-testid="stHeader"],
+        [data-testid="stHeader"] * {{
             background: transparent !important;
             pointer-events: none !important;
         }}
 
-        [data-testid="stHeader"] button {{
+        [data-testid="stHeader"] button,
+        [data-testid="stHeader"] button * {{
             pointer-events: auto !important;
         }}
 
@@ -157,6 +159,38 @@ def inject_styles() -> None:
             max-width: 1200px;
             padding-top: 32px;
             padding-bottom: 52px;
+        }}
+
+        /* Modo pantalla completa de borde a borde exclusivamente en Inicio (Propuesta 2) */
+        .stApp:has(.agro-cinema-stage) {{
+            overflow-x: hidden;
+        }}
+
+        [data-testid="stMain"]:has(.agro-cinema-stage) {{
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }}
+
+        .block-container:has(.agro-cinema-stage),
+        [data-testid="stMainBlockContainer"]:has(.agro-cinema-stage) {{
+            max-width: 100% !important;
+            padding-top: 0 !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            padding-bottom: 56px !important;
+        }}
+
+        .block-container:has(.agro-cinema-stage) [data-testid="stElementContainer"]:has(.agro-section-label),
+        .block-container:has(.agro-cinema-stage) [data-testid="stElementContainer"]:has(.agro-section-heading),
+        .block-container:has(.agro-cinema-stage) [data-testid="stHorizontalBlock"]:has(.agro-module-item),
+        .block-container:has(.agro-cinema-stage) [data-testid="stHorizontalBlock"]:has(.agro-scenario-card),
+        .block-container:has(.agro-cinema-stage) [data-testid="stElementContainer"]:has(.agro-ethics-bar) {{
+            max-width: 1200px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            padding-left: 48px !important;
+            padding-right: 48px !important;
+            box-sizing: border-box !important;
         }}
 
         h1, h2, h3, h4 {{
@@ -368,11 +402,12 @@ def inject_styles() -> None:
 
         /* Header armonizado sobre el hero cinemático en Inicio */
         [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) {{
-            background: linear-gradient(180deg, rgba(44, 26, 15, 0.96) 0%, rgba(64, 39, 23, 0.92) 100%);
-            border: 1px solid rgba(233, 220, 195, 0.14);
-            border-bottom: 1px solid rgba(233, 220, 195, 0.12);
-            border-radius: 16px 16px 0 0;
-            padding: 14px 32px !important;
+            background: linear-gradient(180deg, rgba(44, 26, 15, 0.96) 0%, rgba(64, 39, 23, 0.94) 100%);
+            border: none !important;
+            border-bottom: 1px solid rgba(233, 220, 195, 0.14) !important;
+            border-radius: 0 !important;
+            padding: 18px 64px 16px 64px !important;
+            margin-top: -16px !important;
             margin-bottom: -16px !important;
             position: relative;
             z-index: 10;
@@ -418,21 +453,21 @@ def inject_styles() -> None:
         .agro-cinema-stage {{
             position: relative;
             overflow: hidden;
-            min-height: 452px;
-            padding: 58px 48px 124px 48px;
+            min-height: calc(100vh - 148px);
+            padding: 104px 64px 168px 64px;
             background-color: #482C19;
             background-size: cover;
             background-position: center right;
-            border-left: 1px solid rgba(91, 58, 34, 0.18);
-            border-right: 1px solid rgba(91, 58, 34, 0.18);
-            box-shadow: 0 18px 40px rgba(58, 36, 21, 0.18);
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
         }}
 
         .agro-cinema-contours {{
             position: absolute;
             left: 0;
             top: 0;
-            width: 340px;
+            width: 380px;
             height: 100%;
             pointer-events: none;
             z-index: 1;
@@ -442,7 +477,7 @@ def inject_styles() -> None:
         .agro-cinema-copy {{
             position: relative;
             z-index: 2;
-            max-width: 540px;
+            max-width: 600px;
         }}
 
         .stApp h1.agro-cinema-title,
@@ -457,12 +492,12 @@ def inject_styles() -> None:
         h1.agro-cinema-title * {{
             font-family: 'Fraunces', Georgia, serif !important;
             color: #FBF7EE !important;
-            font-size: clamp(34px, 3.5vw, 48px) !important;
+            font-size: clamp(38px, 4.1vw, 56px) !important;
             font-weight: 500 !important;
-            line-height: 1.08 !important;
+            line-height: 1.06 !important;
             letter-spacing: -0.02em;
-            margin: 0 0 18px 0 !important;
-            text-shadow: 0 2px 14px rgba(32, 18, 9, 0.35);
+            margin: 0 0 20px 0 !important;
+            text-shadow: 0 2px 16px rgba(32, 18, 9, 0.36);
         }}
 
         [data-testid="stMarkdownContainer"] p.agro-cinema-lead,
@@ -470,17 +505,17 @@ def inject_styles() -> None:
         .agro-cinema-stage p.agro-cinema-lead,
         .agro-cinema-stage p.agro-cinema-lead *,
         .agro-cinema-lead {{
-            color: rgba(233, 220, 195, 0.92) !important;
-            font-size: 16.5px;
+            color: rgba(233, 220, 195, 0.93) !important;
+            font-size: 17px;
             line-height: 1.56;
-            max-width: 470px;
+            max-width: 500px;
             margin: 0 !important;
         }}
 
         .agro-cinema-pin {{
             position: absolute;
-            right: 46px;
-            top: 54%;
+            right: 72px;
+            top: 52%;
             z-index: 3;
             display: inline-flex;
             align-items: center;
@@ -512,9 +547,10 @@ def inject_styles() -> None:
         [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) {{
             position: relative;
             z-index: 6;
-            margin-top: -108px !important;
-            margin-bottom: 38px !important;
-            padding-left: 48px !important;
+            margin-top: -124px !important;
+            margin-bottom: 64px !important;
+            padding-left: 64px !important;
+            padding-right: 64px !important;
             gap: 14px !important;
             align-items: center !important;
         }}
@@ -571,14 +607,15 @@ def inject_styles() -> None:
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             background-color: {BG_BEIGE};
-            border: 1px solid rgba(91, 58, 34, 0.16);
-            border-top: 1px solid rgba(91, 58, 34, 0.12);
-            border-radius: 0 0 16px 16px;
-            padding: 20px 16px;
-            margin: -16px 0 8px 0;
+            border: none !important;
+            border-top: 1px solid rgba(91, 58, 34, 0.14) !important;
+            border-bottom: 1px solid rgba(91, 58, 34, 0.14) !important;
+            border-radius: 0 !important;
+            padding: 22px 48px;
+            margin: -16px 0 12px 0;
             position: relative;
             z-index: 4;
-            box-shadow: 0 14px 32px rgba(91, 58, 34, 0.10);
+            box-shadow: none !important;
         }}
 
         .agro-telemetry-dock-cell {{
