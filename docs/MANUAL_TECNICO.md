@@ -5,7 +5,7 @@ Guía de instalación, configuración, operación, integración de módulos y re
 ---
 
 ## 1. Requisitos previos
-* **Python:** `3.12+` (validado en `3.14.6`) con soporte para `venv`.
+* **Python:** `3.12–3.13` recomendado para el índice RAG completo (`faiss-cpu`, `pypdf` y `sentence-transformers==6.3.0`); el núcleo del agente, ML tabular e interfaz Streamlit está validado también en `3.14.6`, con soporte para `venv`.
 * **Git:** para trabajo por ramas (`feat/agent-ui`, `feat/ml-n8n`, `feat/vision`, `feat/rag`).
 * **Opcional (automatización n8n):** Docker + Docker Compose + Tailscale con acceso a la red compartida (`tail21813d.ts.net`).
 * **Opcional (LLM en la nube):** clave gratuita de **Google AI Studio** (`GOOGLE_API_KEY`) o **OpenAI** (`OPENAI_API_KEY`). Sin clave, el sistema opera igualmente en modo *fallback* determinista local.
@@ -57,7 +57,8 @@ N8N_WEBHOOK_URL=https://cachyos-x8664.tail21813d.ts.net/webhook/ficha-parcela
 DEMO_MODE=true
 ```
 
-> **Privacidad en la capa gratuita de Gemini:** cuando uses `gemini-3.5-flash-lite` con clave gratuita de Google AI Studio, evita enviar datos personales o información confidencial real de productores.
+> **Privacidad en la capa gratuita de Gemini:** cuando uses `gemini-3.5-flash-lite` con clave gratuita de Google AI Studio, evita enviar datos personales o información confidencial real de productores.  
+> **Nota sobre muestreo (`temperature`):** `langchain_google_genai` advierte que `gemini-3.5-flash-lite` emplea valores de muestreo fijos e ignora `temperature=0.1` configurado en `src/agents/llm.py`, lo cual puede variar ligeramente la redacción entre ejecuciones en vivo.
 
 ---
 
@@ -76,17 +77,26 @@ cd /home/juanv/.gemini/antigravity/scratch/agro-hass-intelligence
 ```
 La aplicación abrirá por defecto en `http://localhost:8501` (si el puerto está ocupado, Streamlit usará el siguiente libre, p. ej. `8502`).
 
-### Ejecutar la suite de pruebas y compilación
+### Ejecutar la suite de pruebas, evaluación integral y compilación
 ```bash
 # Verificación de sintaxis Python
-.venv/bin/python -m py_compile app.py configs/settings.py src/schemas.py src/ports.py src/observability.py src/agents/llm.py src/agents/graph.py
+.venv/bin/python -m py_compile app.py configs/settings.py src/schemas.py src/ports.py src/observability.py src/agents/llm.py src/agents/graph.py scripts/evaluar_sistema_agente.py
 
-# Suite completa (24 pruebas)
+# Suite modular integrada ejecutable sin índice FAISS local (103 pruebas)
+.venv/bin/python -m pytest tests/test_contracts.py tests/test_ports_and_logging.py tests/test_agent_graph.py tests/test_ml.py tests/test_rag_chain.py tests/test_rag_corpus.py tests/test_rag_interfaz.py tests/test_rag_retriever.py tests/test_rag_seguridad.py -v
+
+# Suite completa (incluye tests/test_rag_evaluacion.py y tests/test_rag_pipeline.py tras generar el índice)
 .venv/bin/python -m pytest -v
+
+# Evaluación reproducible de 8 escenarios/rutas del sistema y agente (genera logs/evaluacion_sistema.jsonl)
+.venv/bin/python scripts/evaluar_sistema_agente.py
 ```
-* `tests/test_contracts.py` (4 pruebas): valida los contratos de ML, Visión, RAG y payload de n8n.
-* `tests/test_ports_and_logging.py` (9 pruebas): valida los protocolos en `src/ports.py`, latencia y logs JSONL en `src/observability.py`.
-* `tests/test_agent_graph.py` (11 pruebas): valida LangGraph (7 nodos), control humano, chat de seguimiento, *prompt injection*, 3 escenarios y *fallback* offline.
+* `tests/test_contracts.py` (4): contratos de ML, Visión, RAG y payload de n8n.
+* `tests/test_ports_and_logging.py` (9): protocolos en `src/ports.py`, latencia y logs JSONL en `src/observability.py`.
+* `tests/test_agent_graph.py` (15): LangGraph (7 nodos), control humano, normalización Gemini 3.x, XML con `anio`, *prompt injection*, `fragmentos_excluidos` y *fallback* offline.
+* `tests/test_ml.py` (9): dataset real SENASA + NASA POWER, split temporal y `RandomForestRegressor` entrenado.
+* `tests/test_rag_chain.py` (18), `test_rag_corpus.py` (9), `test_rag_interfaz.py` (13), `test_rag_retriever.py` (1) y `test_rag_seguridad.py` (25): cadena conversacional RAG, corpus, contrato público y seguridad.
+* `tests/test_rag_evaluacion.py` y `tests/test_rag_pipeline.py`: requieren instalar `faiss-cpu`, `pypdf` y `sentence-transformers==6.3.0` y haber construido el índice con `python -m src.rag.index`.
 
 ### Logs de observabilidad
 Cada ejecución de `ejecutar_agente()` registra su traza de latencia (`duracion_ms`), estado de incertidumbre y errores en `logs/app.log` (formato JSONL, ignorado por Git).

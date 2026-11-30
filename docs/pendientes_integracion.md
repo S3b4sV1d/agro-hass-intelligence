@@ -15,9 +15,10 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
 
 - [x] **URGENTE (bug visible en la UI): con Gemini 3.x el chat muestra la `repr` cruda de los bloques de contenido.**
   **Resuelto en `src/agents/llm.py`:** `_extraer_texto_llm(msg)` normaliza `msg.text` y listas de bloques `{'type': 'text', ...}` en `responder_seguimiento`.
-- [ ] Aviso de `langchain_google_genai`: "Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling
+- [x] Aviso de `langchain_google_genai`: "Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling
   parameter(s) temperature will be ignored". El `temperature=0.1` de `get_llm` no tiene efecto con este modelo; no
   es un error, pero conviene documentarlo (afecta la reproducibilidad de las respuestas del LLM).
+  **Resuelto:** documentado explícitamente en `docs/CAPITULO_V_IMPLEMENTACION.md` (sección 5.3) y `docs/MANUAL_TECNICO.md` (sección 3).
 
 ## Contrato y pruebas
 
@@ -47,8 +48,9 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
 - [x] **Latencia en la app:** la primera consulta RAG tarda **~38 s** (medido el 2026-11-29: carga de embeddings y
   reranker). **Resuelto en `app.py`:** al iniciar Streamlit se llama a `src.rag.retriever.precargar()` dentro de
   `_precargar_rag()` con `@st.cache_resource(show_spinner=False)`.
-- [ ] Python: el `python` del PATH en la máquina de Integrante 4 es 3.14; se usa `.venv` con 3.13. Conviene
+- [x] Python: el `python` del PATH en la máquina de Integrante 4 es 3.14; se usa `.venv` con 3.13. Conviene
   documentar en el README la versión de Python soportada.
+  **Resuelto:** documentada en `README.md`, `docs/MANUAL_TECNICO.md` y `docs/CAPITULO_V_IMPLEMENTACION.md` (`3.12–3.13` recomendada para RAG completo; núcleo validado también en `3.14.6`).
 
 ## Hallazgos de la Fase 4 en el flujo LLM de la app (`app.py`, `src/agents/llm.py`)
 

@@ -153,7 +153,14 @@ def _render_rendimiento_section() -> None:
 
     col1, col2 = st.columns(2, gap="medium")
     with col1:
-        parcela = st.text_input("ID de parcela", value=str(actual.get("parcela", "P-01")))
+        parcela = st.text_input(
+            "ID de parcela",
+            value=str(actual.get("parcela", "P-01")),
+            help=(
+                "Usa un código SENASA de Ica (ej. 016-47000-01) para consultar su provincia, "
+                "altitud y coordenadas reales; otros códigos imputan la ubicación automáticamente."
+            ),
+        )
         campana = st.text_input("Campaña", value=str(actual.get("campana", "2026-II")))
         edad = st.number_input(
             "Edad del cultivo (años)",

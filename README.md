@@ -49,21 +49,27 @@ Los formatos de entrada y salida están congelados en [`src/schemas.py`](src/sch
 
 ## Instalación y ejecución local
 
+> **Versión de Python soportada:** se recomienda **Python `3.12–3.13`** para ejecutar el módulo RAG completo (`faiss-cpu`, `pypdf` y `sentence-transformers==6.3.0`). El núcleo del agente, predictor ML tabular e interfaz Streamlit está validado también en **Python `3.14.6`**.
+
 ```bash
 # 1. Clonar repositorio
 git clone https://github.com/S3b4sV1d/agro-hass-intelligence.git
 cd agro-hass-intelligence
 
-# 2. Crear entorno virtual e instalar dependencias
-python -m venv .venv
+# 2. Crear entorno virtual e instalar dependencias (preferir python3.13 si está disponible)
+python3 -m venv .venv
 source .venv/bin/activate   # En Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # 3. Configurar variables de entorno (sin subir .env a Git)
 cp .env.example .env
 
-# 4. Verificar contratos y ejecutar Streamlit
-pytest
+# 4. Construir el índice vectorial RAG (opcional para demo rápida; obligatorio para citas reales del corpus)
+python -m src.rag.index
+
+# 5. Verificar contratos/sistema y ejecutar Streamlit
+python -m pytest
+python scripts/evaluar_sistema_agente.py
 streamlit run app.py
 ```
 
