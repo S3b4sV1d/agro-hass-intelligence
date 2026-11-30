@@ -58,6 +58,18 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+
+@st.cache_resource(show_spinner=False)
+def _precargar_rag() -> bool:
+    """Precarga índice y modelos RAG una sola vez si existe índice local."""
+    try:
+        return bool(_rag_retriever.precargar())
+    except Exception:
+        return False
+
+
+_precargar_rag()
+
 _DEFAULT_PARCELA: dict[str, Any] = {
     "parcela": "P-01",
     "campana": "2026-II",

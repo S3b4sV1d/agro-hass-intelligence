@@ -258,6 +258,7 @@ def sintetizar_alerta(state: AgroHassState) -> AgroHassState:
         or not es_evaluable
         or confianza < 0.6
         or not hay_respaldo
+        or bool(rag.get("fragmentos_excluidos"))
     )
 
     ficha, modo_llm = sintetizar_con_llm(

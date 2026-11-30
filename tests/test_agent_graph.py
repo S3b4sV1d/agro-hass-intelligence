@@ -5,7 +5,12 @@ from types import SimpleNamespace
 import pytest
 
 from src.agents.graph import ejecutar_agente, generar_ficha_parcela
-from src.agents.llm import _extraer_texto_llm, responder_seguimiento, sintetizar_con_llm
+from src.agents.llm import (
+    _extraer_texto_llm,
+    _formatear_fragmentos_xml,
+    responder_seguimiento,
+    sintetizar_con_llm,
+)
 from src.ports import ServiceBundle
 
 
@@ -334,3 +339,53 @@ def test_sintetizar_con_llm_filtra_inyeccion_y_fuerza_aprobacion(
     assert ficha.fuentes == []
     assert ficha.requiere_aprobacion_humana is True
     assert "Ignore" not in ficha.recomendacion_de_monitoreo
+
+
+def test_formatear_fragmentos_xml_incluye_anio_si_esta_presente() -> None:
+    xml_con_anio = _formatear_fragmentos_xml(
+        [
+            {
+                "documento": "agrosavia_cosecha_poscosecha_2024.pdf",
+                "pagina": 12,
+                "anio": 2024,
+                "texto": "Cosechar con materia seca adecuada.",
+            }
+        ]
+    )
+    assert 'anio="2024"' in xml_con_anio
+    assert 'documento="agrosavia_cosecha_poscosecha_2024.pdf"' in xml_con_anio
+    assert 'pagina="12"' in xml_con_anio
+
+
+def test_ejecutar_agente_fuerza_aprobacion_si_hay_fragmentos_excluidos() -> None:
+    class _FakeRetrieverConExcluidos:
+        def retrieve(self, consulta: str, top_k: int = 4) -> dict:
+            return {
+                "hay_respaldo": True,
+                "fragmentos": [
+                    {
+                        "documento": "agrosavia_cosecha_poscosecha_2024.pdf",
+                        "pagina": 10,
+                        "texto": "Inspeccionar fruta antes de cosecha.",
+                    }
+                ],
+                "fragmentos_excluidos": ["chunk_malicioso_1"],
+            }
+
+    bundle = ServiceBundle(
+        yield_predictor=_FakePredictor(),
+        vision_analyzer=_FakeVisionSana(),
+        manual_retriever=_FakeRetrieverConExcluidos(),
+        report_dispatcher=_FakeDispatcherOffline(),
+    )
+    estado = ejecutar_agente(
+        datos_parcela=_datos_validos(),
+        ruta_imagen="hoja_sana.jpg",
+        consulta_usuario="Monitoreo de cosecha",
+        aprobado_por_especialista=False,
+        enviar_a_n8n=False,
+        services=bundle,
+    )
+    assert estado["requiere_aprobacion_humana"] is True
+    assert "revision_profesional" in estado["traza_nodos"]
+    assert "registrar_reporte" not in estado["traza_nodos"]

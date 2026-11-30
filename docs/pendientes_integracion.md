@@ -44,9 +44,9 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
   ```
 - [x] **Dependencia nueva en `requirements.txt`:** `sentence-transformers==6.3.0` añadida.
 - [x] **Paso de arranque (README / manual técnico):** documentado `python -m src.rag.index` en `docs/MANUAL_TECNICO.md`.
-- [ ] **Latencia en la app:** la primera consulta RAG tarda **~38 s** (medido el 2026-11-29: carga de embeddings y
-  reranker). **Pedido:** al iniciar Streamlit llamar a `src.rag.retriever.precargar()` dentro de una función con
-  `@st.cache_resource` (no lanza excepciones; devuelve False sin índice).
+- [x] **Latencia en la app:** la primera consulta RAG tarda **~38 s** (medido el 2026-11-29: carga de embeddings y
+  reranker). **Resuelto en `app.py`:** al iniciar Streamlit se llama a `src.rag.retriever.precargar()` dentro de
+  `_precargar_rag()` con `@st.cache_resource(show_spinner=False)`.
 - [ ] Python: el `python` del PATH en la máquina de Integrante 4 es 3.14; se usa `.venv` con 3.13. Conviene
   documentar en el README la versión de Python soportada.
 
@@ -69,16 +69,15 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
 
 ## Detector propio del RAG (2026-11-29, informativo)
 
-- [ ] `src/rag/seguridad.py` excluye en `consultar_manual_agronomico` los fragmentos con instrucciones incrustadas
+- [x] `src/rag/seguridad.py` excluye en `consultar_manual_agronomico` los fragmentos con instrucciones incrustadas
   parafraseadas (que el regex de `llm._contiene_inyeccion` no detecta) y los lista en `fragmentos_excluidos`. La ficha del
-  agente se beneficia sin cambios en `llm.py`. **Sugerencia opcional:** si `rag["fragmentos_excluidos"]` no está vacío, que
-  el nodo de síntesis fuerce `requiere_aprobacion_humana=True` (hoy solo lo hace `chain.generar_ficha`). Resultados en
+  agente se beneficia sin cambios en `llm.py`. **Resuelto en `src/agents/graph.py`:** `sintetizar_alerta` ahora fuerza
+  `requiere_aprobacion_humana=True` cuando `rag.get("fragmentos_excluidos")` no está vacío. Resultados en
   `docs/evaluacion/RESULTADOS_v3.md`.
 
 ## Vigencia de las fuentes (2026-11-29, informativo)
 
-- [ ] `chain.responder_pregunta` añade el año a cada fuente (`archivo.pdf p.N (2010)`) y una advertencia cuando la
+- [x] `chain.responder_pregunta` añade el año a cada fuente (`archivo.pdf p.N (2010)`) y una advertencia cuando la
   consulta pide datos actuales (precio, mercado, "este año", "vigente"…) y la fuente más reciente tiene más de
-  `RAG_ANTIGUEDAD_MAX_ANIOS` (3) años. **Sugerencias opcionales:** (1) incluir `anio="..."` en la etiqueta `<fragmento>`
-  de `_formatear_fragmentos_xml` para que el propio LLM mencione la fecha de la fuente; (2) añadir
-  `RAG_ANTIGUEDAD_MAX_ANIOS=3` a `.env.example`.
+  `RAG_ANTIGUEDAD_MAX_ANIOS` (3) años. **Resuelto:** `_formatear_fragmentos_xml` en `src/agents/llm.py` incluye
+  `anio="..."` cuando está presente y se añadió `RAG_ANTIGUEDAD_MAX_ANIOS=3` a `.env.example`.

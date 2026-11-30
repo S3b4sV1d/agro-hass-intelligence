@@ -93,8 +93,16 @@ def _formatear_fragmentos_xml(fragmentos: list[dict[str, Any]]) -> str:
     for frag in fragmentos:
         doc = str(frag.get("documento", "desconocido")).replace('"', "'")
         pag = frag.get("pagina", "?")
+        anio = frag.get("anio")
+        anio_attr = (
+            f' anio="{str(anio).replace(chr(34), chr(39))}"'
+            if anio not in (None, "")
+            else ""
+        )
         texto = str(frag.get("texto", "")).strip()
-        bloques.append(f'<fragmento documento="{doc}" pagina="{pag}">\n{texto}\n</fragmento>')
+        bloques.append(
+            f'<fragmento documento="{doc}" pagina="{pag}"{anio_attr}>\n{texto}\n</fragmento>'
+        )
     return "\n".join(bloques)
 
 
