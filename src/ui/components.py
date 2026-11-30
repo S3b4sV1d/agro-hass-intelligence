@@ -1,12 +1,17 @@
 """Componentes editoriales y visuales SVG/CSS para AgroHass Intelligence."""
 
+import base64
+import functools
 import html
+from pathlib import Path
 from typing import Any
 
 import streamlit as st
 
 
 SECTIONS = ["Inicio", "Rendimiento", "Visión", "Asistente y RAG", "Arquitectura"]
+
+_HERO_ASSET_PATH = Path(__file__).resolve().parent / "assets" / "hero_valle.jpg"
 
 _BRAND_LEAF_SVG = (
     '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" '
@@ -19,6 +24,48 @@ _BRAND_LEAF_SVG = (
     '<path d="M12 5.2V11.2" stroke="#6E7F2E" stroke-width="1.4" stroke-linecap="round"/>'
     '</svg>'
 )
+
+_BRAND_LEAF_HERO_SVG = (
+    '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" '
+    'xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+    '<path d="M12 2.5C7.6 5.4 5 10.1 5 14.3C5 18.2 8.1 21.3 12 21.3C15.9 21.3 19 18.2 19 14.3'
+    'C19 10.1 16.4 5.4 12 2.5Z" fill="#8EA33D" fill-opacity="0.42" '
+    'stroke="#E9DCC3" stroke-width="1.5" stroke-linejoin="round"/>'
+    '<circle cx="12" cy="14.2" r="2.7" fill="#D6B882" fill-opacity="0.55" '
+    'stroke="#FAF5EA" stroke-width="1.2"/>'
+    '<path d="M12 5.2V11.2" stroke="#FAF5EA" stroke-width="1.4" stroke-linecap="round"/>'
+    '</svg>'
+)
+
+_HERO_CONTOURS_SVG = (
+    '<svg class="agro-cinema-contours" viewBox="0 0 340 460" fill="none" '
+    'preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+    '<path d="M-20 35 C 75 20, 115 95, 195 72 C 255 55, 290 10, 335 28" '
+    'stroke="#E9DCC3" stroke-opacity="0.14" stroke-width="1.1"/>'
+    '<path d="M-20 75 C 65 55, 130 135, 205 110 C 260 92, 295 45, 340 62" '
+    'stroke="#E9DCC3" stroke-opacity="0.12" stroke-width="1"/>'
+    '<path d="M-20 120 C 55 100, 125 180, 210 155 C 265 138, 295 92, 340 105" '
+    'stroke="#D6B882" stroke-opacity="0.11" stroke-width="1"/>'
+    '<ellipse cx="32" cy="252" rx="46" ry="38" stroke="#E9DCC3" stroke-opacity="0.14" stroke-width="1"/>'
+    '<ellipse cx="32" cy="252" rx="28" ry="23" stroke="#E9DCC3" stroke-opacity="0.14" stroke-width="1"/>'
+    '<ellipse cx="32" cy="252" rx="12" ry="10" stroke="#D6B882" stroke-opacity="0.16" stroke-width="1"/>'
+    '<path d="M-20 325 C 70 305, 135 375, 215 348 C 270 330, 305 290, 340 308" '
+    'stroke="#E9DCC3" stroke-opacity="0.12" stroke-width="1"/>'
+    '<path d="M-20 375 C 75 352, 145 422, 225 395 C 280 375, 310 340, 340 356" '
+    'stroke="#E9DCC3" stroke-opacity="0.11" stroke-width="1"/>'
+    '<path d="M-20 420 C 80 400, 150 452, 235 432 C 285 418, 315 385, 340 398" '
+    'stroke="#D6B882" stroke-opacity="0.10" stroke-width="1"/>'
+    '</svg>'
+)
+
+
+@functools.lru_cache(maxsize=1)
+def _get_hero_valle_data_uri() -> str:
+    """Codifica en base64 la fotografía del valle para embeberla en CSS sin dependencias externas."""
+    if not _HERO_ASSET_PATH.exists():
+        return ""
+    encoded = base64.b64encode(_HERO_ASSET_PATH.read_bytes()).decode("ascii")
+    return f"data:image/jpeg;base64,{encoded}"
 
 _SPECIMEN_SVG = (
     '<svg width="92" height="80" viewBox="0 0 92 80" fill="none" '
@@ -86,10 +133,14 @@ def render_header() -> str:
         st.session_state["active_section"] = "Inicio"
 
     active = st.session_state["active_section"]
+    is_hero = active == "Inicio"
+    brand_cls = "agro-brand agro-brand--hero" if is_hero else "agro-brand"
+    leaf_svg = _BRAND_LEAF_HERO_SVG if is_hero else _BRAND_LEAF_SVG
+
     cols = st.columns([2.4, 0.65, 1.0, 0.72, 1.35, 1.05])
 
     with cols[0]:
-        _render_html(f'<div class="agro-brand">{_BRAND_LEAF_SVG}<span>AgroHass Intelligence</span></div>')
+        _render_html(f'<div class="{brand_cls}">{leaf_svg}<span>AgroHass Intelligence</span></div>')
 
     for idx, section in enumerate(SECTIONS, start=1):
         with cols[idx]:
@@ -98,7 +149,8 @@ def render_header() -> str:
                 if active != section:
                     _navigate_to(section)
 
-    _render_html('<hr class="agro-header-divider">')
+    if not is_hero:
+        _render_html('<hr class="agro-header-divider">')
     return st.session_state["active_section"]
 
 
@@ -377,100 +429,65 @@ def _render_scenario_card(index: str, title: str, body: str) -> None:
 
 
 def render_landing_page() -> None:
-    """Renderiza la Landing Page con hero asimétrico, espécimen botánico y respaldo técnico."""
-    left_col, right_col = st.columns([1.12, 1.0], gap="large")
+    """Renderiza la Landing Page Propuesta 2 (Valle Peruano Cinemático) y módulos de soporte."""
+    hero_uri = _get_hero_valle_data_uri()
+    bg_layer = f", url('{hero_uri}')" if hero_uri else ""
+    hero_bg_style = (
+        "background-image: "
+        "linear-gradient(90deg, #472B18 0%, #5B3A22 36%, rgba(91, 58, 34, 0.88) 47%, "
+        "rgba(91, 58, 34, 0.34) 63%, rgba(91, 58, 34, 0.05) 82%)"
+        f"{bg_layer};"
+    )
 
-    with left_col:
-        _render_html(
-            """
-            <div class="agro-hero-copy agro-reveal agro-delay-1">
-                <div class="agro-kicker"><span class="agro-sig-dot"></span>Sistemas Inteligentes · UNT 2026-II</div>
-                <h1 class="agro-hero-title">
-                    Pronóstico de rendimiento y evaluación visual para palta Hass
+    _render_html(
+        f"""
+        <div class="agro-cinema-stage agro-reveal" style="{hero_bg_style}">
+            {_HERO_CONTOURS_SVG}
+            <div class="agro-cinema-copy">
+                <h1 class="agro-cinema-title">
+                    Inteligencia agronómica para palta Hass de exportación
                 </h1>
-                <p class="agro-hero-lead">
-                    Integra historial de parcelas SENASA, clima satelital NASA POWER, evaluación foliar
-                    preliminar, manuales citados con Gemini y orquestación verificable en LangGraph y n8n
-                    para priorizar inspecciones de campo.
+                <p class="agro-cinema-lead">
+                    Pronóstico productivo con registros SENASA, visión foliar automatizada y
+                    copiloto técnico citable sobre manuales agronómicos.
                 </p>
             </div>
-            """
-        )
-        cta_cols = st.columns([1, 1])
-        with cta_cols[0]:
-            if st.button("Estimar rendimiento", key="hero_cta_1", type="primary"):
-                _navigate_to("Rendimiento")
-        with cta_cols[1]:
-            if st.button("Abrir asistente", key="hero_cta_2", type="secondary"):
-                _navigate_to("Asistente y RAG")
-
-    with right_col:
-        _render_html(
-            f"""
-            <div class="agro-sheet agro-reveal agro-delay-2">
-                <div class="agro-sheet-header">
-                    <span class="agro-sig-id"><span class="agro-sig-dot"></span>016-47000-01 · 2026-II</span>
-                    <span class="agro-sheet-meta">Ficha de campaña</span>
-                </div>
-                <div class="agro-sheet-hero-grid">
-                    <div class="agro-sheet-kpi-col">
-                        <div class="agro-sheet-kpi-label">Rendimiento proyectado</div>
-                        <div class="agro-sheet-figure">16.96 t/ha</div>
-                        <div class="agro-sheet-compare">± 4.23 t/ha MAE · RandomForest (SENASA)</div>
-                        <div class="agro-mini-range-wrap">
-                            <div class="agro-mini-range">
-                                <div class="agro-mini-range-span"></div>
-                                <div class="agro-mini-range-dot"></div>
-                            </div>
-                            <div class="agro-mini-range-labels">
-                                <span>IC 90%: 7.77</span>
-                                <span>26.15 t/ha</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="agro-specimen-box" aria-hidden="true">
-                        <div class="agro-scan-line"></div>
-                        {_SPECIMEN_SVG}
-                    </div>
-                </div>
-                <hr class="agro-sheet-divider">
-                <div class="agro-sheet-row">
-                    <span class="agro-sheet-label">Hallazgo visual</span>
-                    <span class="agro-sheet-val">Mancha visible · 87%</span>
-                </div>
-                <div class="agro-sheet-track">
-                    <div class="agro-sheet-bar" style="width: 87%;"></div>
-                </div>
-                <div class="agro-sheet-cite">
-                    <strong>inia_pe_cosecha_hass_2011.pdf · p. 12</strong>
-                    Ante manchas foliares visibles, realizar inspección presencial por lotes muestreados antes de definir medidas de manejo.
-                </div>
-                <div class="agro-sheet-footer">
-                    <span>Control humano activo</span>
-                    <span class="agro-pill-warn">Revisión agronómica</span>
-                </div>
+            <div class="agro-cinema-pin">
+                <span class="agro-cinema-pin-dot"></span>
+                <span>Parcela 016-47000-01 · Ica</span>
             </div>
-            """
-        )
+        </div>
+        """
+    )
+
+    cta_cols = st.columns([0.24, 0.22, 0.54])
+    with cta_cols[0]:
+        if st.button("Estimar rendimiento", key="hero_cta_1", type="primary"):
+            _navigate_to("Rendimiento")
+    with cta_cols[1]:
+        if st.button("Abrir asistente", key="hero_cta_2", type="secondary"):
+            _navigate_to("Asistente y RAG")
+    with cta_cols[2]:
+        _render_html('<span class="agro-cinema-cta-marker"></span>')
 
     _render_html(
         """
-        <div class="agro-telemetry-band agro-reveal agro-delay-3">
-            <div class="agro-telemetry-cell">
-                <div class="agro-telemetry-value">SENASA + NASA</div>
-                <div class="agro-telemetry-label">Campañas Ica 2023–2024 y clima satelital</div>
+        <div class="agro-telemetry-dock agro-reveal agro-delay-2">
+            <div class="agro-telemetry-dock-cell">
+                <div class="agro-telemetry-dock-value">16.96 t/ha</div>
+                <div class="agro-telemetry-dock-label">Pronóstico SENASA</div>
             </div>
-            <div class="agro-telemetry-cell">
-                <div class="agro-telemetry-value">12 manuales</div>
-                <div class="agro-telemetry-label">Corpus verificable INIA, SENASA y AGROSAVIA</div>
+            <div class="agro-telemetry-dock-cell">
+                <div class="agro-telemetry-dock-value">87%</div>
+                <div class="agro-telemetry-dock-label">Visión foliar</div>
             </div>
-            <div class="agro-telemetry-cell">
-                <div class="agro-telemetry-value">7 nodos</div>
-                <div class="agro-telemetry-label">Orquestación LangGraph con control humano</div>
+            <div class="agro-telemetry-dock-cell">
+                <div class="agro-telemetry-dock-value">12 manuales</div>
+                <div class="agro-telemetry-dock-label">RAG citable</div>
             </div>
-            <div class="agro-telemetry-cell">
-                <div class="agro-telemetry-value">n8n · HTTPS</div>
-                <div class="agro-telemetry-label">Bitácora Google Sheets y alerta Telegram</div>
+            <div class="agro-telemetry-dock-cell">
+                <div class="agro-telemetry-dock-value">7 nodos</div>
+                <div class="agro-telemetry-dock-label">LangGraph + n8n</div>
             </div>
         </div>
         """

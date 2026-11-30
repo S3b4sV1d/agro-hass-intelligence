@@ -366,6 +366,255 @@ def inject_styles() -> None:
             margin: 8px 0 28px 0;
         }}
 
+        /* Header armonizado sobre el hero cinemático en Inicio */
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) {{
+            background: linear-gradient(180deg, rgba(44, 26, 15, 0.96) 0%, rgba(64, 39, 23, 0.92) 100%);
+            border: 1px solid rgba(233, 220, 195, 0.14);
+            border-bottom: 1px solid rgba(233, 220, 195, 0.12);
+            border-radius: 16px 16px 0 0;
+            padding: 14px 32px !important;
+            margin-bottom: -16px !important;
+            position: relative;
+            z-index: 10;
+        }}
+
+        .agro-brand--hero {{
+            color: #FAF5EA !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) button,
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) button[kind="secondary"],
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) [data-testid="stBaseButton-secondary"],
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) [data-testid="baseButton-secondary"] {{
+            color: rgba(250, 245, 234, 0.86) !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) button p {{
+            color: rgba(250, 245, 234, 0.88) !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) button:hover,
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) button:hover p {{
+            color: #FAF5EA !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) button[kind="primary"],
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) [data-testid="stBaseButton-primary"],
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) [data-testid="baseButton-primary"] {{
+            border-bottom: 2px solid #D6BA8A !important;
+            color: #E9DCC3 !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) button[kind="primary"] p,
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) [data-testid="stBaseButton-primary"] p,
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) [data-testid="baseButton-primary"] p {{
+            color: #E9DCC3 !important;
+        }}
+
+        /* Hero cinemático: Valle Peruano */
+        .agro-cinema-stage {{
+            position: relative;
+            overflow: hidden;
+            min-height: 452px;
+            padding: 58px 48px 124px 48px;
+            background-color: #482C19;
+            background-size: cover;
+            background-position: center right;
+            border-left: 1px solid rgba(91, 58, 34, 0.18);
+            border-right: 1px solid rgba(91, 58, 34, 0.18);
+            box-shadow: 0 18px 40px rgba(58, 36, 21, 0.18);
+        }}
+
+        .agro-cinema-contours {{
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 340px;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.72;
+        }}
+
+        .agro-cinema-copy {{
+            position: relative;
+            z-index: 2;
+            max-width: 540px;
+        }}
+
+        .agro-cinema-title {{
+            font-family: 'Fraunces', Georgia, serif !important;
+            color: #FAF5EA !important;
+            font-size: clamp(34px, 3.5vw, 48px) !important;
+            font-weight: 500 !important;
+            line-height: 1.08 !important;
+            letter-spacing: -0.02em;
+            margin: 0 0 18px 0 !important;
+            text-shadow: 0 2px 14px rgba(32, 18, 9, 0.35);
+        }}
+
+        .agro-cinema-lead {{
+            color: rgba(233, 220, 195, 0.92) !important;
+            font-size: 16.5px;
+            line-height: 1.56;
+            max-width: 470px;
+            margin: 0 !important;
+        }}
+
+        .agro-cinema-pin {{
+            position: absolute;
+            right: 46px;
+            top: 54%;
+            z-index: 3;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(233, 220, 195, 0.88);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(250, 245, 234, 0.65);
+            box-shadow: 0 8px 22px rgba(34, 19, 10, 0.28);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: #462B18;
+            white-space: nowrap;
+        }}
+
+        .agro-cinema-pin-dot {{
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #9C7847;
+            display: inline-block;
+            flex-shrink: 0;
+        }}
+
+        /* Botones CTA posicionados dentro del hero cinemático */
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) {{
+            position: relative;
+            z-index: 6;
+            margin-top: -108px !important;
+            margin-bottom: 38px !important;
+            padding-left: 48px !important;
+            gap: 14px !important;
+            align-items: center !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) > [data-testid="stColumn"]:nth-child(1),
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) > [data-testid="stColumn"]:nth-child(2) {{
+            flex: 0 0 auto !important;
+            width: auto !important;
+            min-width: max-content !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) > [data-testid="stColumn"]:nth-child(3) {{
+            flex: 1 1 auto !important;
+            pointer-events: none;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) button[kind="primary"],
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) [data-testid="stBaseButton-primary"],
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) [data-testid="baseButton-primary"] {{
+            height: 44px !important;
+            min-height: 44px !important;
+            padding: 0 22px !important;
+            border-radius: 8px !important;
+            box-shadow: 0 4px 14px rgba(24, 14, 7, 0.28) !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) button[kind="secondary"],
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) [data-testid="stBaseButton-secondary"],
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) [data-testid="baseButton-secondary"] {{
+            background-color: rgba(45, 27, 15, 0.56) !important;
+            color: #FAF5EA !important;
+            border: 1px solid rgba(250, 245, 234, 0.58) !important;
+            border-radius: 8px !important;
+            height: 44px !important;
+            min-height: 44px !important;
+            padding: 0 22px !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) button[kind="secondary"] p,
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) [data-testid="stBaseButton-secondary"] p,
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) [data-testid="baseButton-secondary"] p {{
+            color: #FAF5EA !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) button[kind="secondary"]:hover,
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) [data-testid="stBaseButton-secondary"]:hover,
+        [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) [data-testid="baseButton-secondary"]:hover {{
+            background-color: rgba(250, 245, 234, 0.14) !important;
+            border-color: #FAF5EA !important;
+        }}
+
+        /* Dock de telemetría beige anclado al pie del hero */
+        .agro-telemetry-dock {{
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            background-color: {BG_BEIGE};
+            border: 1px solid rgba(91, 58, 34, 0.16);
+            border-top: 1px solid rgba(91, 58, 34, 0.12);
+            border-radius: 0 0 16px 16px;
+            padding: 20px 16px;
+            margin: -16px 0 8px 0;
+            position: relative;
+            z-index: 4;
+            box-shadow: 0 14px 32px rgba(91, 58, 34, 0.10);
+        }}
+
+        .agro-telemetry-dock-cell {{
+            text-align: center;
+            padding: 2px 14px;
+            border-left: 1px solid rgba(91, 58, 34, 0.22);
+        }}
+
+        .agro-telemetry-dock-cell:first-child {{
+            border-left: none;
+        }}
+
+        .agro-telemetry-dock-value {{
+            font-family: 'DM Sans', sans-serif;
+            font-size: 23px;
+            font-weight: 600;
+            color: {INK_PRIMARY};
+            line-height: 1.18;
+            letter-spacing: -0.01em;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 4px;
+        }}
+
+        .agro-telemetry-dock-label {{
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 400;
+            color: {INK_SECONDARY};
+            line-height: 1.3;
+        }}
+
+        @media (max-width: 860px) {{
+            .agro-cinema-stage {{
+                padding: 40px 24px 128px 24px;
+            }}
+            .agro-cinema-pin {{
+                right: 20px;
+                top: auto;
+                bottom: 20px;
+            }}
+            [data-testid="stHorizontalBlock"]:has(.agro-cinema-cta-marker) {{
+                padding-left: 24px !important;
+            }}
+            .agro-telemetry-dock {{
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                row-gap: 16px;
+            }}
+            .agro-telemetry-dock-cell:nth-child(3) {{
+                border-left: none;
+            }}
+        }}
+
         /* Hero asimétrico */
         .agro-hero-copy {{
             padding: 12px 0 12px 0;
