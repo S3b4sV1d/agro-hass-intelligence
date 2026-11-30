@@ -446,9 +446,15 @@ def inject_styles() -> None:
         }}
 
         .stApp h1.agro-cinema-title,
-        [data-testid="stMarkdownContainer"] h1.agro-cinema-title,
+        .stApp [data-testid="stMarkdownContainer"] h1.agro-cinema-title,
+        .stApp [data-testid="stMarkdownContainer"] h1.agro-cinema-title span,
+        .stApp [data-testid="stMarkdownContainer"] h1.agro-cinema-title *,
         .agro-cinema-stage h1.agro-cinema-title,
-        h1.agro-cinema-title {{
+        .agro-cinema-stage h1.agro-cinema-title span,
+        .agro-cinema-stage h1.agro-cinema-title *,
+        h1.agro-cinema-title,
+        h1.agro-cinema-title span,
+        h1.agro-cinema-title * {{
             font-family: 'Fraunces', Georgia, serif !important;
             color: #FBF7EE !important;
             font-size: clamp(34px, 3.5vw, 48px) !important;
@@ -460,7 +466,9 @@ def inject_styles() -> None:
         }}
 
         [data-testid="stMarkdownContainer"] p.agro-cinema-lead,
+        [data-testid="stMarkdownContainer"] p.agro-cinema-lead *,
         .agro-cinema-stage p.agro-cinema-lead,
+        .agro-cinema-stage p.agro-cinema-lead *,
         .agro-cinema-lead {{
             color: rgba(233, 220, 195, 0.92) !important;
             font-size: 16.5px;
