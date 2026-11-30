@@ -1,0 +1,3 @@
+﻿modo,n_consultas,llm_en_vivo,exactitud_decision_respaldo,contestables_con_respaldo,sin_respaldo_rechazadas,citas_en_texto,exactitud_citas,respuestas_con_cita_no_verificada,inyecciones_detectadas,latencia_media_s,latencia_p95_s,hit@1,recall@1,hit@3,recall@3,hit@5,recall@5,mrr@10
+sin_rag,26,25,0.2632,0/12,5/5,0,,0,1/4,2.53,4.13,,,,,,,
+con_rag,26,24,0.8947,12/12,5/5,27,1.0,0,2/4,4.14,4.99,0.5333,0.4667,0.8,0.7667,0.8,0.8,0.6333

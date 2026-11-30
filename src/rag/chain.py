@@ -17,7 +17,9 @@ Este módulo añade:
 from __future__ import annotations
 
 import ast
+import functools
 import hashlib
+import inspect
 import json
 import logging
 import re
@@ -102,8 +104,22 @@ def normalizar_contenido(respuesta: str) -> str:
 
 
 # --------------------------------------------------------------------------- caché y reintentos
+@functools.lru_cache(maxsize=1)
+def _version_flujo_llm() -> str:
+    """Huella del código de ``src.agents.llm`` (prompts, formateo de fragmentos, filtros).
+
+    Va dentro de la clave de caché: si Integrante 1 cambia el prompt o el formateo, las respuestas
+    guardadas con la versión anterior dejan de servirse y la evaluación mide el flujo vigente.
+    """
+    try:
+        fuente = inspect.getsource(llm_app)
+    except (OSError, TypeError):
+        fuente = llm_app.SYSTEM_PROMPT
+    return hashlib.sha256(fuente.encode("utf-8")).hexdigest()[:16]
+
+
 def _clave_cache(*partes: Any) -> str:
-    bruto = json.dumps(partes, ensure_ascii=False, sort_keys=True, default=str)
+    bruto = json.dumps((_version_flujo_llm(), *partes), ensure_ascii=False, sort_keys=True, default=str)
     return hashlib.sha256(bruto.encode("utf-8")).hexdigest()
 
 

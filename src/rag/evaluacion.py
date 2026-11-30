@@ -186,12 +186,12 @@ def planilla_humana(consultas: list[dict[str, Any]], resp: list[dict[str, Any]])
     } for f in resp]
 
 
-def _csv(filas: list[dict[str, Any]], nombre: str) -> None:
-    RESULTADOS.mkdir(parents=True, exist_ok=True)
+def _csv(filas: list[dict[str, Any]], nombre: str, destino: Path = RESULTADOS) -> None:
+    destino.mkdir(parents=True, exist_ok=True)
     claves: list[str] = []
     for f in filas:
         claves += [k for k in f if k not in claves]
-    with (RESULTADOS / nombre).open("w", encoding="utf-8-sig", newline="") as fh:
+    with (destino / nombre).open("w", encoding="utf-8-sig", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=claves)
         w.writeheader()
         w.writerows(filas)
@@ -205,6 +205,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pausa", type=float, default=4.0, help="segundos entre llamadas en vivo")
     parser.add_argument("--solo-recuperacion", action="store_true")
+    parser.add_argument("--salida", type=Path, default=RESULTADOS,
+                        help="carpeta de resultados (por defecto la de la Fase 5)")
     args = parser.parse_args()
     random.seed(config.SEMILLA)
     np.random.seed(config.SEMILLA)
@@ -214,12 +216,12 @@ def main() -> int:
     consultas = cargar_consultas()
     t0 = time.perf_counter()
     recup = evaluar_recuperacion(consultas)
-    _csv(recup, "eval_recuperacion.csv")
+    _csv(recup, "eval_recuperacion.csv", args.salida)
     resp = [] if args.solo_recuperacion else evaluar_respuestas(consultas, args.pausa)
     if resp:
-        _csv(resp, "eval_respuestas.csv")
-        _csv(resumir(recup, resp), "eval_resumen.csv")
-        _csv(planilla_humana(consultas, resp), "planilla_juicio_humano.csv")
+        _csv(resp, "eval_respuestas.csv", args.salida)
+        _csv(resumir(recup, resp), "eval_resumen.csv", args.salida)
+        _csv(planilla_humana(consultas, resp), "planilla_juicio_humano.csv", args.salida)
     meta = {
         "ejecutado_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "n_consultas": len(consultas), "semilla": config.SEMILLA,
@@ -227,11 +229,11 @@ def main() -> int:
         "nota_llm": "gemini-3.5-flash-lite ignora temperature (muestreo fijo del proveedor): respuestas no deterministas.",
         "indice": json.loads((config.INDICE_DIR / "meta.json").read_text(encoding="utf-8")),
         "umbral_rerank": config.RAG_UMBRAL_RERANK, "rerank": config.RAG_RERANK, "top_k": config.RAG_TOP_K,
-        "ficha_prueba": FICHA_PRUEBA, "versiones": _versiones(),
+        "ficha_prueba": FICHA_PRUEBA, "version_flujo_llm": chain._version_flujo_llm(), "versiones": _versiones(),
         "segundos_total": round(time.perf_counter() - t0, 1),
     }
-    (RESULTADOS / "eval_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Resultados en {RESULTADOS}")
+    (args.salida / "eval_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Resultados en {args.salida}")
     return 0
 
 
