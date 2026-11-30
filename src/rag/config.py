@@ -67,5 +67,7 @@ SEMILLA = 42
 # Cadena LLM (src/rag/chain.py): reintentos ante fallos de API/cuota y caché local de respuestas.
 LLM_REINTENTOS = int(os.getenv("RAG_LLM_REINTENTOS", "3"))
 LLM_ESPERA_BASE_S = float(os.getenv("RAG_LLM_ESPERA_BASE_S", "4"))
+# Vigencia: si la consulta pide datos actuales y la fuente más reciente supera esta antigüedad, se advierte.
+RAG_ANTIGUEDAD_MAX_ANIOS = int(os.getenv("RAG_ANTIGUEDAD_MAX_ANIOS", "3"))
 RAG_CACHE = os.getenv("RAG_CACHE", "true").strip().lower() in {"1", "true", "yes", "si"}
 CACHE_DIR = Path(os.getenv("RAG_CACHE_DIR", str(BASE_DIR / "src" / "rag" / "cache")))

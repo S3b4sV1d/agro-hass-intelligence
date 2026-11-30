@@ -24,6 +24,7 @@ import json
 import logging
 import re
 import time
+from datetime import date
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -102,6 +103,54 @@ def normalizar_contenido(respuesta: str) -> str:
         return texto
     partes = [str(b.get("text", "")) for b in bloques if isinstance(b, dict) and b.get("type") == "text"]
     return "\n".join(p for p in partes if p).strip() or texto
+
+
+# --------------------------------------------------------------------------- vigencia de las fuentes
+_PATRON_TEMPORAL = re.compile(
+    r"\b(actual(es|mente)?|vigentes?|hoy|este\s+a[nñ]o|esta\s+(campa[nñ]a|temporada|semana)|este\s+mes|"
+    r"reciente(s|mente)?|tendencias?|precios?|cotizaci[oó]n(es)?|mercados?|20[2-9]\d)\b",
+    re.IGNORECASE,
+)
+_PATRON_ANIO = re.compile(r"(19|20)\d{2}")
+
+
+def es_consulta_temporal(pregunta: str) -> bool:
+    """La pregunta pide información que cambia con el tiempo (precios, situación actual, un año reciente)."""
+    return bool(_PATRON_TEMPORAL.search(pregunta or ""))
+
+
+def anio_fragmento(fragmento: dict[str, Any]) -> tuple[int | None, str]:
+    """Año de publicación del fragmento y su etiqueta ("2010" o "~2010" si el año es aproximado)."""
+    bruto = str(fragmento.get("anio") or "")
+    m = _PATRON_ANIO.search(bruto)
+    if not m:
+        return None, ""
+    anio = int(m.group(0))
+    return anio, (str(anio) if bruto.strip() == str(anio) else f"~{anio}")
+
+
+def _fuentes_con_anio(fuentes: list[str], fragmentos: list[dict[str, Any]]) -> list[str]:
+    """Añade el año de publicación a cada cita "archivo p.N" para que se vea la antigüedad."""
+    etiquetas = {str(f.get("documento", "")).lower(): anio_fragmento(f)[1] for f in fragmentos}
+    salida = []
+    for fuente in fuentes:
+        etiqueta = etiquetas.get(fuente.split(" p.")[0].strip().lower(), "")
+        salida.append(f"{fuente} ({etiqueta})" if etiqueta and f"({etiqueta})" not in fuente else fuente)
+    return salida
+
+
+def advertencia_vigencia(pregunta: str, fragmentos: list[dict[str, Any]], hoy: date | None = None) -> str | None:
+    """Advierte si la pregunta pide datos actuales y el corpus solo tiene fuentes antiguas (o ninguna)."""
+    if not es_consulta_temporal(pregunta):
+        return None
+    anios = [a for a, _ in map(anio_fragmento, fragmentos) if a]
+    actual = (hoy or date.today()).year
+    if anios and actual - max(anios) <= config.RAG_ANTIGUEDAD_MAX_ANIOS:
+        return None
+    base = (f"La fuente más reciente recuperada es de {max(anios)}" if anios
+            else "No se recuperaron documentos con fecha para esta consulta")
+    return (f"{base}: el corpus no contiene datos actuales. Para precios, mercados o normativa vigente consulte "
+            "fuentes oficiales actualizadas (p. ej., MIDAGRI o SENASA).")
 
 
 # --------------------------------------------------------------------------- caché y reintentos
@@ -239,6 +288,9 @@ def responder_pregunta(
 
     respuesta = normalizar_contenido(str(salida.get("respuesta", "")))
     validas, invalidas = verificar_citas(respuesta, rag.get("fragmentos", []))
+    vigencia = None if inyeccion_consulta else advertencia_vigencia(pregunta, rag.get("fragmentos", []))
+    if vigencia:
+        advertencias.append(vigencia)
     if invalidas:
         advertencias.append(
             "Citas sin correspondencia con fragmentos recuperados (descartarlas): " + ", ".join(invalidas)
@@ -250,7 +302,7 @@ def responder_pregunta(
         respuesta=respuesta,
         hay_respaldo=bool(rag.get("hay_respaldo")) and not salida.get("inyeccion_detectada", False)
         and not inyeccion_consulta,
-        fuentes=list(salida.get("fuentes") or []),
+        fuentes=_fuentes_con_anio(list(salida.get("fuentes") or []), rag.get("fragmentos", [])),
         citas_en_texto=validas + invalidas,
         citas_no_verificadas=invalidas,
         citas_verificadas=not invalidas,

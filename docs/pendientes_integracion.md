@@ -74,3 +74,11 @@ Cambios fuera del alcance de `feat/rag` que solicito al Integrante 1. Estado: `[
   agente se beneficia sin cambios en `llm.py`. **Sugerencia opcional:** si `rag["fragmentos_excluidos"]` no está vacío, que
   el nodo de síntesis fuerce `requiere_aprobacion_humana=True` (hoy solo lo hace `chain.generar_ficha`). Resultados en
   `docs/evaluacion/RESULTADOS_v3.md`.
+
+## Vigencia de las fuentes (2026-11-29, informativo)
+
+- [ ] `chain.responder_pregunta` añade el año a cada fuente (`archivo.pdf p.N (2010)`) y una advertencia cuando la
+  consulta pide datos actuales (precio, mercado, "este año", "vigente"…) y la fuente más reciente tiene más de
+  `RAG_ANTIGUEDAD_MAX_ANIOS` (3) años. **Sugerencias opcionales:** (1) incluir `anio="..."` en la etiqueta `<fragmento>`
+  de `_formatear_fragmentos_xml` para que el propio LLM mencione la fecha de la fuente; (2) añadir
+  `RAG_ANTIGUEDAD_MAX_ANIOS=3` a `.env.example`.
