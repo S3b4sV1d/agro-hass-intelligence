@@ -125,12 +125,14 @@ def inject_styles() -> None:
             font-weight: 400;
         }}
 
-        [data-testid="stHeader"] {{
+        [data-testid="stHeader"],
+        [data-testid="stHeader"] * {{
             background: transparent !important;
             pointer-events: none !important;
         }}
 
-        [data-testid="stHeader"] button {{
+        [data-testid="stHeader"] button,
+        [data-testid="stHeader"] button * {{
             pointer-events: auto !important;
         }}
 
@@ -157,6 +159,48 @@ def inject_styles() -> None:
             max-width: 1200px;
             padding-top: 32px;
             padding-bottom: 52px;
+        }}
+
+        /* Modo Split-Screen de borde a borde exclusivamente en Inicio (Propuesta 3) */
+        .stApp:has(.agro-split-left) {{
+            overflow-x: hidden;
+        }}
+
+        [data-testid="stMain"]:has(.agro-split-left) {{
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }}
+
+        .block-container:has(.agro-split-left),
+        [data-testid="stMainBlockContainer"]:has(.agro-split-left) {{
+            max-width: 100% !important;
+            padding-top: 0 !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            padding-bottom: 56px !important;
+        }}
+
+        .block-container:has(.agro-split-left) [data-testid="stHorizontalBlock"]:has(.agro-brand) {{
+            padding: 18px 64px 10px 64px !important;
+            margin-bottom: -16px !important;
+        }}
+
+        .block-container:has(.agro-split-left) .agro-header-divider {{
+            margin: 0 !important;
+        }}
+
+        .block-container:has(.agro-split-left) [data-testid="stElementContainer"]:has(.agro-telemetry-band),
+        .block-container:has(.agro-split-left) [data-testid="stElementContainer"]:has(.agro-section-label),
+        .block-container:has(.agro-split-left) [data-testid="stElementContainer"]:has(.agro-section-heading),
+        .block-container:has(.agro-split-left) [data-testid="stHorizontalBlock"]:has(.agro-module-item),
+        .block-container:has(.agro-split-left) [data-testid="stHorizontalBlock"]:has(.agro-scenario-card),
+        .block-container:has(.agro-split-left) [data-testid="stElementContainer"]:has(.agro-ethics-bar) {{
+            max-width: 1200px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            padding-left: 48px !important;
+            padding-right: 48px !important;
+            box-sizing: border-box !important;
         }}
 
         h1, h2, h3, h4 {{
@@ -408,11 +452,13 @@ def inject_styles() -> None:
         [data-testid="stHorizontalBlock"]:has(.agro-split-left) {{
             align-items: stretch !important;
             gap: 0 !important;
-            border: 1px solid {HAIRLINE_STRONG};
-            border-radius: 16px;
+            border: none !important;
+            border-bottom: 1px solid {HAIRLINE_STRONG} !important;
+            border-radius: 0 !important;
             overflow: hidden;
-            box-shadow: 0 14px 36px rgba(91, 58, 34, 0.11);
-            margin-bottom: 8px;
+            box-shadow: none !important;
+            margin-top: -16px !important;
+            margin-bottom: 12px !important;
         }}
 
         [data-testid="stHorizontalBlock"]:has(.agro-split-left) > [data-testid="stColumn"]:has(.agro-split-left) {{
@@ -421,11 +467,11 @@ def inject_styles() -> None:
                 linear-gradient(to right, rgba(245, 238, 223, 0.065) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(245, 238, 223, 0.065) 1px, transparent 1px);
             background-size: 92px 92px;
-            padding: 46px 42px 32px 42px !important;
+            padding: 64px 64px 48px 72px !important;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            min-height: 490px;
+            min-height: calc(100vh - 68px);
         }}
 
         [data-testid="stHorizontalBlock"]:has(.agro-split-left) > [data-testid="stColumn"]:has(.agro-split-right) {{
@@ -434,7 +480,7 @@ def inject_styles() -> None:
             display: flex;
             flex-direction: column;
             justify-content: center;
-            min-height: 490px;
+            min-height: calc(100vh - 68px);
         }}
 
         .agro-split-left {{
@@ -451,7 +497,7 @@ def inject_styles() -> None:
         .agro-split-left h1 * {{
             font-family: 'Fraunces', Georgia, serif !important;
             color: #F5EEDF !important;
-            font-size: clamp(32px, 3.25vw, 45px);
+            font-size: clamp(36px, 3.6vw, 52px);
             font-weight: 500 !important;
             line-height: 1.07;
             letter-spacing: -0.02em;
@@ -511,12 +557,12 @@ def inject_styles() -> None:
         .agro-split-right {{
             position: relative;
             width: 100%;
-            min-height: 490px;
+            min-height: calc(100vh - 68px);
             height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 44px 36px;
+            padding: 52px 48px;
             background-color: {BG_BEIGE};
             background-image:
                 repeating-linear-gradient(to right, rgba(91, 58, 34, 0.22) 0 1px, transparent 1px 10px),
@@ -531,7 +577,7 @@ def inject_styles() -> None:
         .agro-atlas-stage {{
             position: relative;
             width: 100%;
-            max-width: 390px;
+            max-width: 440px;
             padding: 16px 12px;
         }}
 
