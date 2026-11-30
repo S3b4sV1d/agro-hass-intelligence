@@ -1,0 +1,11 @@
+modelo,conjunto,n,MAE,RMSE,R2
+Baseline: media global (2023),train 2023,936,5.8907,7.4096,0.0
+Baseline: media por provincia (2023),train 2023,936,5.6867,7.1431,0.0706
+Regresión lineal,train 2023,936,5.2291,6.5774,0.212
+RandomForestRegressor,train 2023,936,3.5314,4.5426,0.6241
+HistGradientBoostingRegressor,train 2023,936,4.5751,5.774,0.3928
+Baseline: media global (2023),test 2024,1219,5.123,6.4811,-0.0313
+Baseline: media por provincia (2023),test 2024,1219,5.1376,6.5414,-0.0506
+Regresión lineal,test 2024,1219,5.0998,6.4008,-0.0059
+RandomForestRegressor,test 2024,1219,4.2269,5.4444,0.2722
+HistGradientBoostingRegressor,test 2024,1219,4.3683,5.5995,0.2302

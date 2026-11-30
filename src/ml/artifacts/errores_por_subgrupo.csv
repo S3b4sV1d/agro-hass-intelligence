@@ -1,0 +1,14 @@
+variable,grupo,n,MAE,sesgo
+provincia,CHINCHA,533.0,3.95,0.871
+provincia,ICA,211.0,5.096,2.312
+provincia,NAZCA,185.0,3.938,-0.372
+provincia,PALPA,83.0,5.247,-2.127
+provincia,PISCO,207.0,3.902,0.442
+conocido,conocido,796.0,3.799,-0.431
+conocido,nuevo,423.0,5.031,2.698
+grupo_area,≤2 ha,620.0,4.229,0.75
+grupo_area,2-6 ha,442.0,4.007,0.811
+grupo_area,>6 ha,157.0,4.837,-0.163
+grupo_altitud,≤300 m,445.0,3.767,0.197
+grupo_altitud,300-700 m,430.0,4.542,0.419
+grupo_altitud,>700 m,340.0,4.405,1.623

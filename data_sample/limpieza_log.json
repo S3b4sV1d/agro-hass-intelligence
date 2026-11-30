@@ -1,0 +1,54 @@
+{
+  "pasos": [
+    {
+      "regla": "Registros SENASA de palta Hass (Ica, 2023-2024)",
+      "filas": 2349,
+      "detalle": ""
+    },
+    {
+      "regla": "Coordenadas dentro de Ica (se descartan UTM imposibles)",
+      "filas": 2332,
+      "detalle": ""
+    },
+    {
+      "regla": "Certificado APROBADO (se descartan RECHAZADO y PENDIENTE)",
+      "filas": 2218,
+      "detalle": ""
+    },
+    {
+      "regla": "Rendimiento informado (no nulo)",
+      "filas": 2218,
+      "detalle": ""
+    },
+    {
+      "regla": "Rendimiento > 0 y <= 40 t/ha",
+      "filas": 2215,
+      "detalle": ""
+    },
+    {
+      "regla": "Un registro por lugar y año (se conserva el primero)",
+      "filas": 2155,
+      "detalle": "60 duplicados eliminados"
+    },
+    {
+      "regla": "Altitud fuera de 0-3500 m s. n. m. -> NaN (la fila se conserva)",
+      "filas": 2155,
+      "detalle": "3 valores atípicos anulados; 4 ya faltaban; se imputan dentro del Pipeline"
+    },
+    {
+      "regla": "Cruce con clima NASA POWER del año anterior",
+      "filas": 2155,
+      "detalle": "0 filas sin clima descartadas"
+    }
+  ],
+  "resultado": {
+    "filas": 2155,
+    "lugares_unicos": 1359,
+    "filas_por_anio": {
+      "2023": 936,
+      "2024": 1219
+    },
+    "lugares_en_ambos_anios": 796,
+    "filas_con_rendimiento_previo": 796
+  }
+}

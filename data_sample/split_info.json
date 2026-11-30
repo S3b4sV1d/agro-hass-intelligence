@@ -1,0 +1,18 @@
+{
+  "criterio": "separación temporal por campaña (2023 entrena, 2024 prueba); sin mezcla aleatoria",
+  "campana_train": "2023-II",
+  "campana_test": "2024-II",
+  "filas": {
+    "train": 936,
+    "test": 1219
+  },
+  "lugares": {
+    "train": 936,
+    "test": 1219,
+    "test_conocidos_en_train": 796,
+    "filas_test_conocidos": 796,
+    "filas_test_nuevos": 423
+  },
+  "validacion_cruzada": "GroupKFold por lugar dentro de train (no hay otra campaña para ventana temporal)",
+  "calibracion_intervalo": "50 % de los lugares de 2024 calibran; el otro 50 % evalúa la cobertura"
+}
