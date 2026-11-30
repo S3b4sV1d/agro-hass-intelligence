@@ -274,12 +274,14 @@ def inject_styles() -> None:
             min-width: max-content !important;
         }}
 
-        [data-testid="stHorizontalBlock"]:has(.agro-hero-copy) [data-testid="stHorizontalBlock"] {{
+        [data-testid="stHorizontalBlock"]:has(.agro-hero-copy) [data-testid="stHorizontalBlock"],
+        [data-testid="stHorizontalBlock"]:has(.agro-split-left) [data-testid="stHorizontalBlock"] {{
             align-items: center !important;
             gap: 12px !important;
         }}
 
-        [data-testid="stHorizontalBlock"]:has(.agro-hero-copy) [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {{
+        [data-testid="stHorizontalBlock"]:has(.agro-hero-copy) [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+        [data-testid="stHorizontalBlock"]:has(.agro-split-left) [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {{
             flex: 0 0 auto !important;
             width: auto !important;
             min-width: max-content !important;
@@ -400,6 +402,283 @@ def inject_styles() -> None:
             line-height: 1.58;
             max-width: 540px;
             margin: 0 0 24px 0;
+        }}
+
+        /* Propuesta 3: Atlas Cientifico Split-Screen 50/50 */
+        [data-testid="stHorizontalBlock"]:has(.agro-split-left) {{
+            align-items: stretch !important;
+            gap: 0 !important;
+            border: 1px solid {HAIRLINE_STRONG};
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 14px 36px rgba(91, 58, 34, 0.11);
+            margin-bottom: 8px;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-split-left) > [data-testid="stColumn"]:has(.agro-split-left) {{
+            background-color: {BROWN};
+            background-image:
+                linear-gradient(to right, rgba(245, 238, 223, 0.065) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(245, 238, 223, 0.065) 1px, transparent 1px);
+            background-size: 92px 92px;
+            padding: 46px 42px 32px 42px !important;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 490px;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-split-left) > [data-testid="stColumn"]:has(.agro-split-right) {{
+            background-color: {BG_BEIGE};
+            padding: 0 !important;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 490px;
+        }}
+
+        .agro-split-left {{
+            padding: 18px 0 8px 0;
+        }}
+
+        .agro-split-left h1.agro-split-title {{
+            font-family: 'Fraunces', Georgia, serif !important;
+            color: #F5EEDF !important;
+            font-size: clamp(32px, 3.25vw, 45px);
+            font-weight: 500 !important;
+            line-height: 1.07;
+            letter-spacing: -0.02em;
+            margin: 0 0 18px 0;
+        }}
+
+        .agro-split-left p.agro-split-subtitle {{
+            color: rgba(233, 220, 195, 0.88) !important;
+            font-size: 16px;
+            line-height: 1.56;
+            max-width: 440px;
+            margin: 0 0 24px 0;
+        }}
+
+        [data-testid="stColumn"]:has(.agro-split-left) button[kind="secondary"],
+        [data-testid="stColumn"]:has(.agro-split-left) [data-testid="stBaseButton-secondary"],
+        [data-testid="stColumn"]:has(.agro-split-left) [data-testid="baseButton-secondary"] {{
+            background-color: transparent !important;
+            border: 1px solid rgba(245, 238, 223, 0.62) !important;
+            color: #F5EEDF !important;
+        }}
+
+        [data-testid="stColumn"]:has(.agro-split-left) button[kind="secondary"] p,
+        [data-testid="stColumn"]:has(.agro-split-left) [data-testid="stBaseButton-secondary"] p,
+        [data-testid="stColumn"]:has(.agro-split-left) [data-testid="baseButton-secondary"] p {{
+            color: #F5EEDF !important;
+        }}
+
+        [data-testid="stColumn"]:has(.agro-split-left) button[kind="secondary"]:hover,
+        [data-testid="stColumn"]:has(.agro-split-left) [data-testid="stBaseButton-secondary"]:hover,
+        [data-testid="stColumn"]:has(.agro-split-left) [data-testid="baseButton-secondary"]:hover {{
+            background-color: rgba(245, 238, 223, 0.12) !important;
+            border-color: #F5EEDF !important;
+        }}
+
+        [data-testid="stElementContainer"]:has(.agro-split-indices) {{
+            margin-top: auto !important;
+            padding-top: 32px;
+        }}
+
+        .agro-split-indices {{
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11.5px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            color: rgba(233, 220, 195, 0.72);
+            text-transform: uppercase;
+        }}
+
+        /* Panel derecho: Lienzo botánico con reglas científicas y micro-tarjetas flotantes */
+        .agro-split-right {{
+            position: relative;
+            width: 100%;
+            min-height: 490px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 44px 36px;
+            background-color: {BG_BEIGE};
+            background-image:
+                repeating-linear-gradient(to right, rgba(91, 58, 34, 0.22) 0 1px, transparent 1px 10px),
+                repeating-linear-gradient(to right, rgba(91, 58, 34, 0.22) 0 1px, transparent 1px 10px),
+                repeating-linear-gradient(to bottom, rgba(91, 58, 34, 0.22) 0 1px, transparent 1px 10px);
+            background-size: 100% 8px, 100% 8px, 8px 100%;
+            background-position: top left, bottom left, top right;
+            background-repeat: no-repeat;
+            overflow: hidden;
+        }}
+
+        .agro-atlas-stage {{
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            padding: 16px 12px;
+        }}
+
+        .agro-atlas-frame {{
+            position: relative;
+            border: 1px solid rgba(91, 58, 34, 0.34);
+            outline: 1px solid rgba(91, 58, 34, 0.14);
+            outline-offset: 4px;
+            background-color: {BG_BEIGE};
+            padding: 12px;
+        }}
+
+        .agro-atlas-cross {{
+            position: absolute;
+            width: 11px;
+            height: 11px;
+            pointer-events: none;
+            z-index: 2;
+        }}
+
+        .agro-atlas-cross::before,
+        .agro-atlas-cross::after {{
+            content: "";
+            position: absolute;
+            background-color: rgba(91, 58, 34, 0.55);
+        }}
+
+        .agro-atlas-cross::before {{
+            top: 5px;
+            left: 0;
+            right: 0;
+            height: 1px;
+        }}
+
+        .agro-atlas-cross::after {{
+            left: 5px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+        }}
+
+        .agro-atlas-cross--tl {{ top: 8px; left: 8px; }}
+        .agro-atlas-cross--tr {{ top: 8px; right: 8px; }}
+        .agro-atlas-cross--bl {{ bottom: 8px; left: 8px; }}
+        .agro-atlas-cross--br {{ bottom: 8px; right: 8px; }}
+
+        .agro-atlas-img {{
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 3px;
+            object-fit: cover;
+        }}
+
+        .agro-float-card {{
+            position: absolute;
+            z-index: 3;
+            background-color: {CARD_BG};
+            border: 1px solid rgba(91, 58, 34, 0.34);
+            border-radius: 8px;
+            box-shadow: 0 8px 22px rgba(91, 58, 34, 0.12);
+            color: {INK_PRIMARY};
+        }}
+
+        .agro-float-card--yield {{
+            top: -8px;
+            left: -14px;
+            padding: 11px 14px;
+            min-width: 215px;
+        }}
+
+        .agro-float-track {{
+            position: relative;
+            width: 100%;
+            height: 7px;
+            background-color: rgba(91, 58, 34, 0.11);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }}
+
+        .agro-float-bar {{
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 22%;
+            width: 48%;
+            background-color: {OLIVE};
+            border-radius: 999px;
+            transform-origin: left center;
+            animation: agroBarGrow 700ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+        }}
+
+        .agro-float-yield-text {{
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: {INK_PRIMARY};
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }}
+
+        .agro-float-card--vision {{
+            top: calc(50% - 58px);
+            right: -18px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            min-width: 118px;
+        }}
+
+        .agro-float-gauge {{
+            position: relative;
+            width: 68px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }}
+
+        .agro-float-gauge-pct {{
+            position: absolute;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: {INK_PRIMARY};
+            font-variant-numeric: tabular-nums;
+        }}
+
+        .agro-float-vision-label {{
+            font-size: 11.5px;
+            font-weight: 500;
+            color: {INK_PRIMARY};
+            white-space: nowrap;
+        }}
+
+        .agro-float-card--cite {{
+            bottom: -10px;
+            left: -14px;
+            padding: 8px 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            color: {INK_PRIMARY};
+            white-space: nowrap;
+        }}
+
+        @media (max-width: 900px) {{
+            [data-testid="stHorizontalBlock"]:has(.agro-split-left) > [data-testid="stColumn"]:has(.agro-split-left),
+            [data-testid="stHorizontalBlock"]:has(.agro-split-left) > [data-testid="stColumn"]:has(.agro-split-right) {{
+                min-height: auto;
+            }}
+            .agro-float-card--yield {{ left: 4px; top: 0; }}
+            .agro-float-card--vision {{ right: 4px; }}
+            .agro-float-card--cite {{ left: 4px; bottom: 0; }}
         }}
 
         /* Tarjeta insignia del hero: Ficha de Campaña con espécimen botánico */
@@ -1167,6 +1446,7 @@ def inject_styles() -> None:
             .agro-scan-line,
             .agro-mini-range-span,
             .agro-sheet-bar,
+            .agro-float-bar,
             .agro-interval-band,
             .agro-gauge-ring,
             .agro-trace-node,

@@ -1,6 +1,9 @@
 """Componentes editoriales y visuales SVG/CSS para AgroHass Intelligence."""
 
+import base64
+from functools import lru_cache
 import html
+from pathlib import Path
 from typing import Any
 
 import streamlit as st
@@ -376,22 +379,27 @@ def _render_scenario_card(index: str, title: str, body: str) -> None:
     )
 
 
+@lru_cache(maxsize=1)
+def _load_specimen_data_uri() -> str:
+    """Carga specimen_atlas.jpg en base64 para incrustarlo en el atlas botánico."""
+    asset_path = Path(__file__).resolve().parent / "assets" / "specimen_atlas.jpg"
+    if not asset_path.is_file():
+        return ""
+    encoded = base64.b64encode(asset_path.read_bytes()).decode("ascii")
+    return f"data:image/jpeg;base64,{encoded}"
+
+
 def render_landing_page() -> None:
-    """Renderiza la Landing Page con hero asimétrico, espécimen botánico y respaldo técnico."""
-    left_col, right_col = st.columns([1.12, 1.0], gap="large")
+    """Renderiza la Landing Page Propuesta 3: Atlas Científico Split-Screen 50/50."""
+    left_col, right_col = st.columns([1.0, 1.0], gap="small")
 
     with left_col:
         _render_html(
             """
-            <div class="agro-hero-copy agro-reveal agro-delay-1">
-                <div class="agro-kicker"><span class="agro-sig-dot"></span>Sistemas Inteligentes · UNT 2026-II</div>
-                <h1 class="agro-hero-title">
-                    Pronóstico de rendimiento y evaluación visual para palta Hass
-                </h1>
-                <p class="agro-hero-lead">
-                    Integra historial de parcelas SENASA, clima satelital NASA POWER, evaluación foliar
-                    preliminar, manuales citados con Gemini y orquestación verificable en LangGraph y n8n
-                    para priorizar inspecciones de campo.
+            <div class="agro-split-left agro-reveal agro-delay-1">
+                <h1 class="agro-split-title">Cada parcela, cada hoja y cada manual en un solo flujo</h1>
+                <p class="agro-split-subtitle">
+                    Predicción conformal de rendimiento, visión foliar y manuales técnicos verificados.
                 </p>
             </div>
             """
@@ -403,51 +411,52 @@ def render_landing_page() -> None:
         with cta_cols[1]:
             if st.button("Abrir asistente", key="hero_cta_2", type="secondary"):
                 _navigate_to("Asistente y RAG")
+        _render_html(
+            '<div class="agro-split-indices agro-reveal agro-delay-2">SENASA · NASA POWER · INIA</div>'
+        )
+
+    specimen_uri = _load_specimen_data_uri()
+    specimen_media = (
+        f'<img class="agro-atlas-img" src="{specimen_uri}" alt="Espécimen botánico de palta Hass y hoja" />'
+        if specimen_uri
+        else _SPECIMEN_SVG
+    )
 
     with right_col:
         _render_html(
             f"""
-            <div class="agro-sheet agro-reveal agro-delay-2">
-                <div class="agro-sheet-header">
-                    <span class="agro-sig-id"><span class="agro-sig-dot"></span>016-47000-01 · 2026-II</span>
-                    <span class="agro-sheet-meta">Ficha de campaña</span>
-                </div>
-                <div class="agro-sheet-hero-grid">
-                    <div class="agro-sheet-kpi-col">
-                        <div class="agro-sheet-kpi-label">Rendimiento proyectado</div>
-                        <div class="agro-sheet-figure">16.96 t/ha</div>
-                        <div class="agro-sheet-compare">± 4.23 t/ha MAE · RandomForest (SENASA)</div>
-                        <div class="agro-mini-range-wrap">
-                            <div class="agro-mini-range">
-                                <div class="agro-mini-range-span"></div>
-                                <div class="agro-mini-range-dot"></div>
-                            </div>
-                            <div class="agro-mini-range-labels">
-                                <span>IC 90%: 7.77</span>
-                                <span>26.15 t/ha</span>
-                            </div>
+            <div class="agro-split-right">
+                <div class="agro-atlas-stage">
+                    <div class="agro-atlas-frame">
+                        <span class="agro-atlas-cross agro-atlas-cross--tl" aria-hidden="true"></span>
+                        <span class="agro-atlas-cross agro-atlas-cross--tr" aria-hidden="true"></span>
+                        <span class="agro-atlas-cross agro-atlas-cross--bl" aria-hidden="true"></span>
+                        <span class="agro-atlas-cross agro-atlas-cross--br" aria-hidden="true"></span>
+                        {specimen_media}
+                    </div>
+                    <div class="agro-float-card agro-float-card--yield agro-reveal agro-delay-1">
+                        <div class="agro-float-track">
+                            <div class="agro-float-bar"></div>
                         </div>
+                        <div class="agro-float-yield-text">16.96 t/ha · IC 90%: 7.77–26.15</div>
                     </div>
-                    <div class="agro-specimen-box" aria-hidden="true">
-                        <div class="agro-scan-line"></div>
-                        {_SPECIMEN_SVG}
+                    <div class="agro-float-card agro-float-card--vision agro-reveal agro-delay-2">
+                        <div class="agro-float-gauge">
+                            <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+                                <circle cx="34" cy="34" r="26" fill="none" stroke="rgba(91, 58, 34, 0.14)" stroke-width="6"/>
+                                <circle class="agro-gauge-ring" cx="34" cy="34" r="26" fill="none" stroke="#6E7F2E" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="21.24" transform="rotate(-90 34 34)" style="--ring-circ: 163.36; --ring-offset: 21.24;"/>
+                            </svg>
+                            <span class="agro-float-gauge-pct">87%</span>
+                        </div>
+                        <div class="agro-float-vision-label">· Mancha visible</div>
                     </div>
-                </div>
-                <hr class="agro-sheet-divider">
-                <div class="agro-sheet-row">
-                    <span class="agro-sheet-label">Hallazgo visual</span>
-                    <span class="agro-sheet-val">Mancha visible · 87%</span>
-                </div>
-                <div class="agro-sheet-track">
-                    <div class="agro-sheet-bar" style="width: 87%;"></div>
-                </div>
-                <div class="agro-sheet-cite">
-                    <strong>inia_pe_cosecha_hass_2011.pdf · p. 12</strong>
-                    Ante manchas foliares visibles, realizar inspección presencial por lotes muestreados antes de definir medidas de manejo.
-                </div>
-                <div class="agro-sheet-footer">
-                    <span>Control humano activo</span>
-                    <span class="agro-pill-warn">Revisión agronómica</span>
+                    <div class="agro-float-card agro-float-card--cite agro-reveal agro-delay-3">
+                        <svg width="14" height="14" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M4.5 3.5H13.5L16.5 6.5V16.5H4.5V3.5Z" stroke="#5B3A22" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M7.5 9.5H13.5M7.5 12.5H12" stroke="#5B3A22" stroke-width="1.4" stroke-linecap="round"/>
+                        </svg>
+                        <span>inia_pe_cosecha_hass_2011.pdf · p. 12</span>
+                    </div>
                 </div>
             </div>
             """
