@@ -129,12 +129,12 @@ def render_landing_page() -> None:
             """
             <div class="agro-sheet">
                 <div class="agro-sheet-header">
-                    <span class="agro-sig-id"><span class="agro-sig-dot"></span>P-01 · 2026-II</span>
+                    <span class="agro-sig-id"><span class="agro-sig-dot"></span>016-47000-01 · 2026-II</span>
                     <span class="agro-sheet-meta">Ficha de campaña</span>
                 </div>
                 <div class="agro-sheet-kpi-label">Rendimiento proyectado</div>
-                <div class="agro-sheet-figure">14.8 t/ha</div>
-                <div class="agro-sheet-compare">± 1.2 t/ha MAE · HistGradientBoosting</div>
+                <div class="agro-sheet-figure">16.96 t/ha</div>
+                <div class="agro-sheet-compare">± 4.23 t/ha MAE · RandomForestRegressor (SENASA)</div>
                 <hr class="agro-sheet-divider">
                 <div class="agro-sheet-row">
                     <span class="agro-sheet-label">Hallazgo visual</span>
@@ -144,7 +144,7 @@ def render_landing_page() -> None:
                     <div class="agro-sheet-bar" style="width: 87%;"></div>
                 </div>
                 <div class="agro-sheet-cite">
-                    <strong>Manual_Palta_Hass_INIA.pdf · p. 24</strong>
+                    <strong>inia_pe_cosecha_hass_2011.pdf · p. 12</strong>
                     Ante manchas foliares visibles, realizar inspección presencial por lotes muestreados antes de definir medidas de manejo.
                 </div>
                 <div class="agro-sheet-footer">
@@ -272,7 +272,7 @@ def render_architecture_section() -> None:
         _render_module_item(
             "Automatización externa",
             "Webhook n8n sobre Tailscale HTTPS",
-            "Registra la ficha aprobada en bitácora y dispara alertas por correo o mensajería "
+            "Registra la ficha aprobada en Google Sheets y dispara alertas por Telegram "
             "con timeout de 5 s y respaldo local offline.",
         )
 
