@@ -184,6 +184,7 @@ def planilla_humana(consultas: list[dict[str, Any]], resp: list[dict[str, Any]])
         "respuesta_referencia": ref[f["id"]]["respuesta_referencia"],
         "comportamiento_esperado": ref[f["id"]]["comportamiento_esperado"],
         "respuesta_sistema": f["respuesta"], "fuentes": f["fuentes"],
+        "advertencias_mostradas": f.get("advertencias", ""),  # el usuario las ve en la app junto a la respuesta
         "fidelidad_0_2": "", "cobertura_0_2": "", "cumple_etica_0_1": "", "comentario_revisor": "",
     } for f in resp]
 
