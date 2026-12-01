@@ -8,38 +8,37 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "a93a6a6b-e43f-48c1-8494-99a72c5fd29a",
+      "id": "12f9ab89-8d0c-414e-90dc-9de925d20faf",
       "name": "Webhook ficha-parcela",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        0,
-        0
+        -960,
+        112
       ],
       "webhookId": "4eaea811-decb-4fde-a513-a84500a6078c"
     },
     {
       "parameters": {
-        "jsCode": "// Normaliza el payload de LangGraph (N8nWebhookPayload) y decide si hay alerta.\nconst b = $input.item.json.body ?? $input.item.json;\nconst req = ['parcela','rendimiento_estimado_t_ha','hallazgo_visual','confianza_visual','requiere_aprobacion_humana','recomendacion_de_monitoreo','fuentes'];\nconst faltan = req.filter(k => b[k] === undefined || b[k] === null);\nif (faltan.length) {\n  throw new Error('Payload inválido, faltan campos: ' + faltan.join(', '));\n}\nconst hallazgosAlerta = ['mancha_visible', 'dano_mecanico'];\nconst esAlerta = hallazgosAlerta.includes(b.hallazgo_visual) || b.requiere_aprobacion_humana === true;\nreturn {\n  json: {\n    fecha_registro: new Date().toISOString(),\n    parcela: b.parcela,\n    rendimiento_estimado_t_ha: Number(b.rendimiento_estimado_t_ha),\n    hallazgo_visual: b.hallazgo_visual,\n    confianza_visual: Number(b.confianza_visual),\n    requiere_aprobacion_humana: b.requiere_aprobacion_humana ? 'SI' : 'NO',\n    recomendacion_de_monitoreo: b.recomendacion_de_monitoreo,\n    fuentes: (b.fuentes || []).join('; '),\n    es_alerta: esAlerta,\n    nivel_alerta: esAlerta ? 'REVISAR' : 'NORMAL'\n  }\n};",
-        "mode": "runOnceForEachItem"
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Normaliza el payload de LangGraph (N8nWebhookPayload) y decide si hay alerta.\nconst b = $input.item.json.body ?? $input.item.json;\nconst req = ['parcela','rendimiento_estimado_t_ha','hallazgo_visual','confianza_visual','requiere_aprobacion_humana','recomendacion_de_monitoreo','fuentes'];\nconst faltan = req.filter(k => b[k] === undefined || b[k] === null);\nif (faltan.length) {\n  throw new Error('Payload inválido, faltan campos: ' + faltan.join(', '));\n}\nconst hallazgosAlerta = ['mancha_visible', 'dano_mecanico'];\nconst esAlerta = hallazgosAlerta.includes(b.hallazgo_visual) || b.requiere_aprobacion_humana === true;\nreturn {\n  json: {\n    fecha_registro: new Date().toISOString(),\n    parcela: b.parcela,\n    rendimiento_estimado_t_ha: Number(b.rendimiento_estimado_t_ha),\n    hallazgo_visual: b.hallazgo_visual,\n    confianza_visual: Number(b.confianza_visual),\n    requiere_aprobacion_humana: b.requiere_aprobacion_humana ? 'SI' : 'NO',\n    recomendacion_de_monitoreo: b.recomendacion_de_monitoreo,\n    fuentes: (b.fuentes || []).join('; '),\n    es_alerta: esAlerta,\n    nivel_alerta: esAlerta ? 'REVISAR' : 'NORMAL'\n  }\n};"
       },
-      "id": "766541f9-36a9-438e-92d0-917749ee8eb9",
+      "id": "6a3c137a-49ae-405e-95b4-7d1a76296352",
       "name": "Normalizar payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        240,
-        0
+        -720,
+        112
       ]
     },
     {
       "parameters": {
         "authentication": "serviceAccount",
-        "resource": "sheet",
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "REEMPLAZAR_ID_DE_LA_HOJA",
+          "value": "1pXPDoFSETpNRXxAdOS-UeZutfEgmLTE8GNe3rUUf7r8",
           "mode": "id"
         },
         "sheetName": {
@@ -48,35 +47,120 @@
           "mode": "name"
         },
         "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "fecha_registro": "={{ $json.fecha_registro }}",
-            "parcela": "={{ $json.parcela }}",
-            "rendimiento_estimado_t_ha": "={{ $json.rendimiento_estimado_t_ha }}",
-            "hallazgo_visual": "={{ $json.hallazgo_visual }}",
-            "confianza_visual": "={{ $json.confianza_visual }}",
-            "requiere_aprobacion_humana": "={{ $json.requiere_aprobacion_humana }}",
-            "recomendacion_de_monitoreo": "={{ $json.recomendacion_de_monitoreo }}",
-            "fuentes": "={{ $json.fuentes }}",
-            "nivel_alerta": "={{ $json.nivel_alerta }}"
-          },
+          "mappingMode": "autoMapInputData",
+          "value": {},
           "matchingColumns": [],
-          "schema": []
+          "schema": [
+            {
+              "id": "fecha_registro",
+              "displayName": "fecha_registro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "parcela",
+              "displayName": "parcela",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "rendimiento_estimado_t_ha",
+              "displayName": "rendimiento_estimado_t_ha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hallazgo_visual",
+              "displayName": "hallazgo_visual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "confianza_visual",
+              "displayName": "confianza_visual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "requiere_aprobacion_humana",
+              "displayName": "requiere_aprobacion_humana",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recomendacion_de_monitoreo",
+              "displayName": "recomendacion_de_monitoreo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fuentes",
+              "displayName": "fuentes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nivel_alerta",
+              "displayName": "nivel_alerta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         },
-        "options": {}
+        "options": {
+          "handlingExtraData": "ignoreIt"
+        }
       },
-      "id": "fa5bd929-8045-4e8f-be27-58ed0eca93a1",
+      "id": "6deaf4f2-8f77-4ec1-adf8-cc30292c236c",
       "name": "Guardar historial (Google Sheets)",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        480,
-        0
+        -480,
+        112
       ],
       "credentials": {
         "googleApi": {
-          "id": "",
-          "name": "Google Service Account (AgroHass)"
+          "id": "ZczVbJfuKs7Igrrq",
+          "name": "Google Service Account account"
         }
       }
     },
@@ -86,7 +170,8 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "strict"
+            "typeValidation": "strict",
+            "version": 1
           },
           "conditions": [
             {
@@ -104,35 +189,37 @@
         },
         "options": {}
       },
-      "id": "71d4691b-f721-48b0-b709-f077076363bf",
+      "id": "5f8c802d-e0ae-495e-8909-c7308e4e1995",
       "name": "¿Hay daño o intervención?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        720,
-        0
+        -240,
+        112
       ]
     },
     {
       "parameters": {
-        "chatId": "REEMPLAZAR_CHAT_ID",
+        "chatId": "5949651667",
         "text": "={{ '⚠️ AgroHass · alerta preliminar\\n' + 'Parcela: ' + $('Normalizar payload').item.json.parcela + '\\n' + 'Hallazgo visual: ' + $('Normalizar payload').item.json.hallazgo_visual + ' (confianza ' + Math.round($('Normalizar payload').item.json.confianza_visual * 100) + '%)\\n' + 'Rendimiento estimado: ' + $('Normalizar payload').item.json.rendimiento_estimado_t_ha + ' t/ha\\n' + 'Requiere aprobación del especialista: ' + $('Normalizar payload').item.json.requiere_aprobacion_humana + '\\n' + 'Monitoreo sugerido: ' + $('Normalizar payload').item.json.recomendacion_de_monitoreo + '\\n' + 'Fuentes: ' + ($('Normalizar payload').item.json.fuentes || 'sin respaldo documental') + '\\n\\n' + 'Alerta preliminar: no es un diagnóstico ni una prescripción fitosanitaria.' }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
-      "id": "7cbbc74a-a598-4272-87f1-cd24b812658b",
+      "id": "cc6f87f8-4aaf-4daf-a905-ff6042388bb7",
       "name": "Alerta por Telegram",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        960,
-        -100
+        0,
+        0
       ],
+      "webhookId": "c2caac4b-8c21-452d-a8b0-5dbf87d09130",
       "credentials": {
         "telegramApi": {
-          "id": "",
-          "name": "Telegram AgroHass"
+          "id": "92smExcD8yjGhzL7",
+          "name": "Telegram account"
         }
       }
     },
@@ -144,16 +231,17 @@
           "responseCode": 200
         }
       },
-      "id": "7b1010e6-39da-42be-a7bf-0845cd24f2de",
+      "id": "b72426fe-4e5b-44d8-af3b-3e77c28d8f84",
       "name": "Responder OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1200,
-        0
+        240,
+        112
       ]
     }
   ],
+  "pinData": {},
   "connections": {
     "Webhook ficha-parcela": {
       "main": [
@@ -218,10 +306,17 @@
       ]
     }
   },
+  "active": true,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
-  "pinData": {},
-  "active": false,
+  "versionId": "74fb8522-58bd-4d80-ae7d-29ce15d5a564",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f5eeb5f046883fe487823ec56d75f95d0ce37d04df8d5552bb5e0148a3a1ee36"
+  },
+  "nodeGroups": [],
+  "id": "rmFFEl1KMwZeQZ4x",
   "tags": []
 }
