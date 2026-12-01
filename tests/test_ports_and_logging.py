@@ -57,7 +57,7 @@ def test_default_services_delegate_to_existing_stubs(monkeypatch: pytest.MonkeyP
     assert validado.parcela == "P-99"
     assert validado.rendimiento_estimado_t_ha > 0.0
 
-    vis = services.vision_analyzer.analyze("data_sample/hoja.jpg")
+    vis = services.vision_analyzer.analyze("data_sample/demo_hoja.jpg")
     assert vis["clase"] == "mancha_visible"
     assert vis["es_evaluable"] is True
 
