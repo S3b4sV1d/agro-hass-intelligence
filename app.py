@@ -447,8 +447,8 @@ def _render_asistente_section() -> None:
             render_workspace_card_heading("Consulta agronómica")
             suggestions = (
                 ("Inspección foliar", "¿Qué inspección adicional corresponde ante manchas foliares observadas?"),
-                ("Monitoreo", "¿Cómo organizar el monitoreo de esta parcela?"),
-                ("Seguimiento", "¿Qué datos faltan para planificar el seguimiento de la campaña?"),
+                ("Monitoreo", "¿Cuántos árboles se deben evaluar para monitorear adultos de Heilipus lauri en 5 hectáreas?"),
+                ("Seguimiento", "¿Con qué frecuencia se evalúan las trampas de Stenoma catenifer?"),
             )
             suggestion_cols = st.columns(3, gap="small")
             for idx, (label, prompt) in enumerate(suggestions):
@@ -541,7 +541,7 @@ def _render_asistente_section() -> None:
     with st.form("followup_form", clear_on_submit=True):
         pregunta_seguimiento = st.text_input(
             "Pregunta de seguimiento sobre la ficha o los manuales",
-            placeholder="Ej. ¿Qué fuentes respaldan el muestreo foliar o qué datos faltan?",
+            placeholder="Ej. ¿Con qué frecuencia se debe muestrear el daño de Stenoma catenifer en frutos?",
         )
         enviar_seguimiento = st.form_submit_button("Consultar seguimiento", type="secondary")
 
