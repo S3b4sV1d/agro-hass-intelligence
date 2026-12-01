@@ -1,0 +1,12 @@
+modelo,conjunto,n,MAE,RMSE,R2
+Baseline: media global (2023),test: lugares conocidos,796,4.8323,6.2799,-0.0045
+Baseline: media global (2023),test: lugares nuevos,423,5.67,6.8435,-0.5362
+Baseline: media por provincia (2023),test: lugares conocidos,796,4.7511,6.2195,0.0148
+Baseline: media por provincia (2023),test: lugares nuevos,423,5.8651,7.1077,-0.6571
+Regresión lineal,test: lugares conocidos,796,4.6056,5.845,0.1298
+Regresión lineal,test: lugares nuevos,423,6.0297,7.3334,-0.764
+RandomForestRegressor,test: lugares conocidos,796,3.7995,4.9232,0.3827
+RandomForestRegressor,test: lugares nuevos,423,5.0312,6.3096,-0.3059
+HistGradientBoostingRegressor,test: lugares conocidos,796,4.066,5.2294,0.3035
+HistGradientBoostingRegressor,test: lugares nuevos,423,4.9372,6.2368,-0.2759
+Baseline: persistencia (rendimiento 2023 del mismo lugar),test: lugares conocidos,796,4.4642,5.8401,0.1313

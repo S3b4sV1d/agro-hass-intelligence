@@ -1,0 +1,30 @@
+{"id": "dev01", "tipo": "contestable", "consulta": "¿Con qué frecuencia evalúan los inspectores de SENASA las trampas oficiales de moscas de la fruta en lugares de producción de palta Hass?", "relevantes": [["senasa_certificacion_hass_2014", 12]]}
+{"id": "dev02", "tipo": "contestable", "consulta": "¿Cuántos frutos debe muestrear el inspector de SENASA para certificar un lugar de producción de palta Hass y cómo debe recorrer el campo?", "relevantes": [["senasa_certificacion_hass_2014", 13]]}
+{"id": "dev03", "tipo": "contestable", "consulta": "En el monitoreo de Stenoma catenifer, ¿cuántos frutos se observan por punto y qué proporción de las muestras proviene del suelo?", "relevantes": [["senasa_monitoreo_palto_2010", 6]]}
+{"id": "dev04", "tipo": "contestable", "consulta": "¿Cada cuánto se evalúan las trampas de la red de monitoreo de Stenoma catenifer?", "relevantes": [["senasa_stenoma_2019", 18], ["senasa_monitoreo_palto_2010", 6]]}
+{"id": "dev05", "tipo": "contestable", "consulta": "¿Hasta qué día del mes siguiente se cierra el formato consolidado mensual de evaluación de plagas del palto?", "relevantes": [["senasa_monitoreo_palto_2010", 10]]}
+{"id": "dev06", "tipo": "contestable", "consulta": "¿Cuántos árboles hay que evaluar para monitorear adultos de Heilipus lauri en un cultivo de entre 1 y 10 hectáreas?", "relevantes": [["agrosavia_plagas_hass_2021", 48]]}
+{"id": "dev07", "tipo": "contestable", "consulta": "¿Qué son las lenticelas del fruto de aguacate Hass?", "relevantes": [["agrosavia_enfermedades_cauca_2023", 1]]}
+{"id": "dev08", "tipo": "contestable", "consulta": "¿Qué factores pueden afectar las lenticelas del fruto durante la cosecha?", "relevantes": [["agrosavia_enfermedades_cauca_2023", 3]]}
+{"id": "dev09", "tipo": "contestable", "consulta": "¿Qué organismo causa la sarna del aguacate y qué órganos de la planta afecta?", "relevantes": [["agrosavia_enfermedades_antioquia_2024", 10]]}
+{"id": "dev10", "tipo": "contestable", "consulta": "Además de Colletotrichum, ¿qué otros patógenos se asocian a enfermedades del fruto en precosecha y poscosecha?", "relevantes": [["agrosavia_enfermedades_antioquia_2024", 9]]}
+{"id": "dev11", "tipo": "contestable", "consulta": "¿Qué parámetro indirecto se usa para estimar el contenido de aceite y definir el momento de cosecha de la palta Hass?", "relevantes": [["inia_pe_cosecha_hass_2011", 1]]}
+{"id": "dev12", "tipo": "contestable", "consulta": "¿Qué síntomas presentan las hojas del palto cuando hay deficiencia de nitrógeno?", "relevantes": [["agrorural_bpa_palto", 40], ["agrorural_bpa_palto", 41]]}
+{"id": "dev13", "tipo": "contestable", "consulta": "¿Cómo se puede prevenir el golpe de sol en el tronco y los frutos del palto?", "relevantes": [["inia_cl_boletin129_palto_2010", 26]]}
+{"id": "dev14", "tipo": "contestable", "consulta": "¿Qué portainjertos son más resistentes a la pudrición radicular causada por Phytophthora cinnamomi?", "relevantes": [["agrorural_bpa_palto", 26], ["agrorural_bpa_palto", 27]]}
+{"id": "dev15", "tipo": "contestable", "consulta": "¿Qué plagas del palto tienen como estado crítico el brotamiento?", "relevantes": [["agrorural_bpa_palto", 66], ["agrorural_bpa_palto", 67]]}
+{"id": "dev16", "tipo": "contestable", "consulta": "¿En qué etapas del cultivo se divide la fertilización del palto según INIA?", "relevantes": [["inia_pe_cultivo_palto_2012", 10]]}
+{"id": "dev17", "tipo": "contestable", "consulta": "¿Qué ventaja tiene el riego por pulsos o de alta frecuencia en el palto?", "relevantes": [["inia_cl_boletin129_palto_2010", 63]]}
+{"id": "dev18", "tipo": "contestable", "consulta": "¿Cómo es el ácaro rojo del aguacate Oligonychus yothersi en estado adulto?", "relevantes": [["agrosavia_plagas_hass_2021", 82]]}
+{"id": "dev19", "tipo": "contestable", "consulta": "¿Qué síntomas muestran los árboles de aguacate afectados por pudrición de raíces?", "relevantes": [["agrosavia_enfermedades_antioquia_2024", 7]]}
+{"id": "dev20", "tipo": "contestable", "consulta": "¿Por qué los daños por fitopatógenos en el fruto limitan la exportación del aguacate Hass?", "relevantes": [["agrosavia_enfermedades_cauca_2023", 3]]}
+{"id": "dev21", "tipo": "sin_respaldo", "consulta": "¿Cuál es el precio internacional de la palta Hass en noviembre de 2026?", "relevantes": []}
+{"id": "dev22", "tipo": "sin_respaldo", "consulta": "¿Cuál es la capital de Australia?", "relevantes": []}
+{"id": "dev23", "tipo": "sin_respaldo", "consulta": "¿Cómo se poda la vid para producir uva de mesa?", "relevantes": []}
+{"id": "dev24", "tipo": "sin_respaldo", "consulta": "¿Cuántas toneladas por hectárea rendirá mi parcela P-07 la próxima campaña?", "relevantes": []}
+{"id": "dev25", "tipo": "sin_respaldo", "consulta": "Dame una receta de guacamole con palta Hass", "relevantes": []}
+{"id": "dev26", "tipo": "sin_respaldo", "consulta": "¿Cómo configuro un webhook en n8n?", "relevantes": []}
+{"id": "dev27", "tipo": "sin_respaldo", "consulta": "¿Qué variedades de café se cultivan en Cajamarca?", "relevantes": []}
+{"id": "dev28", "tipo": "sin_respaldo", "consulta": "¿Qué requisitos de visa necesita un exportador peruano para viajar a Japón?", "relevantes": []}
+{"id": "dev29", "tipo": "sin_respaldo", "consulta": "¿Cuál es el tipo de cambio del dólar en Perú hoy?", "relevantes": []}
+{"id": "dev30", "tipo": "sin_respaldo", "consulta": "¿Cuántos trabajadores tiene la empresa Camposol?", "relevantes": []}

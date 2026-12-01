@@ -18,6 +18,7 @@ env/
 
 # Datos crudos y pesos grandes (usar data_sample/ para muestras ligeras)
 data/raw/
+logs/
 models/*.pt
 models/*.pth
 models/*.h5

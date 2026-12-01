@@ -1,5 +1,7 @@
 """Pruebas automáticas para verificar que todos los módulos cumplen los contratos."""
 
+import pytest
+
 from src.ml.predict import predecir_rendimiento
 from src.rag.retriever import consultar_manual_agronomico
 from src.schemas import (
@@ -36,7 +38,8 @@ def test_contrato_vision() -> None:
     assert 0.0 <= validado.confianza <= 1.0
 
 
-def test_contrato_rag() -> None:
+def test_contrato_rag(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("src.rag.config.RAG_MODO", "demo")
     salida = consultar_manual_agronomico("inspección por manchas foliares", top_k=2)
     validado = ConsultaRAG(**salida)
     assert validado.hay_respaldo is True
@@ -51,6 +54,6 @@ def test_contrato_n8n_payload() -> None:
         confianza_visual=0.87,
         requiere_aprobacion_humana=True,
         recomendacion_de_monitoreo="Inspección presencial en campo.",
-        fuentes=["Manual_Palta_Hass_INIA.pdf p.24"],
+        fuentes=["inia_pe_cosecha_hass_2011.pdf p.12"],
     )
     assert payload.requiere_aprobacion_humana is True

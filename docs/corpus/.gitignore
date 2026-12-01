@@ -1,0 +1,9 @@
+# PDFs sin licencia de redistribución verificable: se descargan con
+#   python -m src.rag.descargar_corpus
+# y se verifican por SHA-256 (ver manifest.json y docs/corpus_fuentes.md).
+senasa_monitoreo_palto_2010.pdf
+senasa_certificacion_hass_2014.pdf
+senasa_stenoma_2019.pdf
+agrorural_bpa_palto.pdf
+inia_pe_cultivo_palto_2012.pdf
+*.part

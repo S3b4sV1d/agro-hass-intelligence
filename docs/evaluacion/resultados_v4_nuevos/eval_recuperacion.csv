@@ -1,0 +1,10 @@
+﻿id,categoria,n_relevantes,rango_primer_relevante,top1,hit@1,recall@1,hit@3,recall@3,hit@5,recall@5,rr@10
+N01,contestable,1,1,agrosavia_cosecha_poscosecha_2024:p007:c02,1,1.0,1,1.0,1,1.0,1.0
+N02,contestable,1,3,agrorural_bpa_palto:p084:c01,0,0.0,1,1.0,1,1.0,0.3333
+N03,contestable,1,1,agrosavia_cosecha_poscosecha_2024:p009:c00,1,1.0,1,1.0,1,1.0,1.0
+N04,contestable,1,3,agrorural_bpa_palto:p122:c01,0,0.0,1,1.0,1,1.0,0.3333
+N05,contestable,1,1,agrosavia_cosecha_poscosecha_2024:p010:c02,1,1.0,1,1.0,1,1.0,1.0
+N06,contestable,2,1,agrosavia_mip_stenoma_heilipus_2023:p088:c00,1,0.5,1,0.5,1,0.5,1.0
+N07,contestable,2,1,agrosavia_mip_stenoma_heilipus_2023:p105:c01,1,0.5,1,1.0,1,1.0,1.0
+N08,contestable,1,,agrosavia_mip_stenoma_heilipus_2023:p091:c00,0,0.0,0,0.0,0,0.0,0.0
+N09,contestable,1,1,agrosavia_mip_stenoma_heilipus_2023:p087:c00,1,1.0,1,1.0,1,1.0,1.0

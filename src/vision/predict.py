@@ -56,8 +56,9 @@ UMBRALES = {
 }
 
 NOTA_MODELO = (
-    "Resultado orientativo: la confianza no está calibrada y el modelo se validó solo con fotos de "
-    "cámara convencional; puede confundir hojas sanas con manchas en fincas no vistas."
+    "Resultado orientativo: en pruebas con fincas no vistas el modelo detectó ~99% de las hojas con "
+    "mancha, pero reconoció como sanas solo ~30% de las hojas sanas, por lo que una predicción de "
+    "mancha_visible no confirma enfermedad. La confianza no está calibrada."
 )
 
 
