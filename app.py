@@ -52,6 +52,13 @@ render_parcel_signature = _ui_components.render_parcel_signature
 render_trace_strip = _ui_components.render_trace_strip
 render_vision_diagnosis_panel = _ui_components.render_vision_diagnosis_panel
 render_yield_interval_card = _ui_components.render_yield_interval_card
+render_workspace_intro = _ui_components.render_workspace_intro
+render_workspace_card_heading = _ui_components.render_workspace_card_heading
+render_workspace_empty = _ui_components.render_workspace_empty
+render_yield_summary = _ui_components.render_yield_summary
+render_vision_sample = _ui_components.render_vision_sample
+render_vision_steps = _ui_components.render_vision_steps
+render_assistant_steps = _ui_components.render_assistant_steps
 inject_styles = _ui_styles.inject_styles
 
 
@@ -200,122 +207,147 @@ def _sync_parcel_widget_keys(datos: dict[str, Any], *, overwrite: bool = False) 
 def _render_rendimiento_section() -> None:
     """Escenario 1: formulario tabular validado, presets SENASA y banda conformal 90 %."""
     actual = st.session_state["datos_parcela"]
-    render_parcel_signature(
-        parcela=str(actual.get("parcela", "P-01")),
-        campana=str(actual.get("campana", "2026-II")),
+    render_workspace_intro(
+        "yield",
+        "Escenario 01 · Rendimiento",
+        "Cada parcela cuenta una historia",
+        "Estima el rendimiento de tu parcela de palta Hass y explora su intervalo de confianza.",
+        str(actual.get("parcela", "P-01")),
+        str(actual.get("campana", "2026-II")),
     )
-    st.markdown('<div class="agro-section-label">Escenario 1 · Regresión tabular</div>', unsafe_allow_html=True)
-    st.markdown('<h2 class="agro-section-heading">Pronóstico de rendimiento por parcela</h2>', unsafe_allow_html=True)
-
-    preset_cols = st.columns(len(_PRESETS_PARCELAS), gap="small")
-    for idx, (col, (etiqueta, preset)) in enumerate(zip(preset_cols, _PRESETS_PARCELAS)):
-        with col:
-            if st.button(etiqueta, key=f"preset_parcela_{idx}", type="secondary"):
-                st.session_state["datos_parcela"] = preset.copy()
-                _sync_parcel_widget_keys(preset, overwrite=True)
-                st.rerun()
-
     _sync_parcel_widget_keys(actual)
 
-    col1, col2 = st.columns(2, gap="medium")
-    with col1:
-        parcela = st.text_input(
-            "ID de parcela",
-            key="inp_parcela",
-            help=(
-                "Usa un código SENASA de Ica (ej. 016-47000-01) para consultar su provincia, "
-                "altitud y coordenadas reales; otros códigos imputan la ubicación automáticamente."
-            ),
-        )
-        campana = st.text_input("Campaña", key="inp_campana")
-        edad = st.number_input(
-            "Edad del cultivo (años)",
-            min_value=0.0,
-            max_value=80.0,
-            key="inp_edad",
-        )
-        area = st.number_input(
-            "Área (ha)",
-            min_value=0.0,
-            max_value=5000.0,
-            key="inp_area",
-        )
-        fertilizacion = st.text_input("Esquema de fertilización", key="inp_fertilizacion")
-    with col2:
-        temp = st.number_input(
-            "Temperatura media (°C)",
-            min_value=-5.0,
-            max_value=50.0,
-            key="inp_temp",
-        )
-        precip = st.number_input(
-            "Precipitación (mm)",
-            min_value=0.0,
-            max_value=10000.0,
-            key="inp_precip",
-        )
-        riego = st.selectbox("Tipo de riego", _OPCIONES_RIEGO, key="inp_riego")
-        rend_previo = st.number_input(
-            "Rendimiento previo (t/ha)",
-            min_value=0.0,
-            max_value=60.0,
-            key="inp_rend_previo",
-        )
-
-    datos_parcela = {
-        "parcela": parcela,
-        "campana": campana,
-        "variedad": "Hass",
-        "edad_cultivo_anios": edad,
-        "area_ha": area,
-        "temperatura_media_c": temp,
-        "precipitacion_mm": precip,
-        "riego": riego,
-        "fertilizacion": fertilizacion,
-        "rendimiento_previo_t_ha": rend_previo,
-    }
-    st.session_state["datos_parcela"] = datos_parcela
-
-    if st.button("Estimar rendimiento de parcela", type="primary"):
-        try:
-            validado = ParcelaInput(**datos_parcela)
-            pred = predecir_rendimiento(validado.model_dump())
-            m1, m2, m3 = st.columns(3, gap="medium")
-            m1.metric("Rendimiento estimado", f"{pred['rendimiento_estimado_t_ha']:.2f} t/ha")
-            m2.metric("Error esperado (MAE)", f"± {pred['error_esperado_mae']:.2f} t/ha")
-            m3.metric(
-                "Intervalo esperado",
-                f"{pred['intervalo'][0]:.2f} - {pred['intervalo'][1]:.2f} t/ha",
+    form_col, result_col = st.columns([1, 1.08], gap="large")
+    with form_col:
+        with st.container(key="agro_yield_form"):
+            render_workspace_card_heading(
+                "Datos de la parcela", "Ingresa o ajusta la información agronómica."
             )
-            render_yield_interval_card(pred)
-            st.caption(f"Modelo utilizado: {pred['modelo_usado']}")
-        except ValidationError as exc:
-            st.error(f"Error de validación en los datos de la parcela: {exc}")
+            preset_cols = st.columns(len(_PRESETS_PARCELAS), gap="small")
+            for idx, (col, (etiqueta, preset)) in enumerate(zip(preset_cols, _PRESETS_PARCELAS)):
+                with col:
+                    short_label = ("Ica", "Chincha", "Parcela demo")[idx]
+                    if st.button(short_label, key=f"preset_parcela_{idx}", help=etiqueta):
+                        st.session_state["datos_parcela"] = preset.copy()
+                        _sync_parcel_widget_keys(preset, overwrite=True)
+                        st.rerun()
+
+            fields_left, fields_right = st.columns(2, gap="small")
+            with fields_left:
+                parcela = st.text_input(
+                    "ID de parcela", key="inp_parcela",
+                    help="Un código SENASA de Ica permite consultar ubicación y altitud reales.",
+                )
+                edad = st.number_input("Edad del cultivo (años)", 0.0, 80.0, key="inp_edad")
+                temp = st.number_input("Temperatura media (°C)", -5.0, 50.0, key="inp_temp")
+                riego = st.selectbox("Tipo de riego", _OPCIONES_RIEGO, key="inp_riego")
+                rend_previo = st.number_input(
+                    "Rendimiento previo (t/ha)", 0.0, 60.0, key="inp_rend_previo"
+                )
+            with fields_right:
+                campana = st.text_input("Campaña", key="inp_campana")
+                area = st.number_input("Área (ha)", 0.0, 5000.0, key="inp_area")
+                precip = st.number_input("Precipitación (mm)", 0.0, 10000.0, key="inp_precip")
+                fertilizacion = st.text_input("Fertilización", key="inp_fertilizacion")
+
+            datos_parcela = {
+                "parcela": parcela,
+                "campana": campana,
+                "variedad": "Hass",
+                "edad_cultivo_anios": edad,
+                "area_ha": area,
+                "temperatura_media_c": temp,
+                "precipitacion_mm": precip,
+                "riego": riego,
+                "fertilizacion": fertilizacion,
+                "rendimiento_previo_t_ha": rend_previo,
+            }
+            st.session_state["datos_parcela"] = datos_parcela
+            signature = json.dumps(datos_parcela, sort_keys=True, ensure_ascii=False)
+            if st.button("Estimar rendimiento", type="primary", use_container_width=True):
+                try:
+                    validado = ParcelaInput(**datos_parcela)
+                    st.session_state["yield_prediction"] = predecir_rendimiento(
+                        validado.model_dump()
+                    )
+                    st.session_state["yield_prediction_signature"] = signature
+                except ValidationError as exc:
+                    st.error(f"Error de validación en los datos de la parcela: {exc}")
+
+    with result_col:
+        with st.container(key="agro_yield_result"):
+            pred = st.session_state.get("yield_prediction")
+            if pred and st.session_state.get("yield_prediction_signature") == signature:
+                render_yield_summary(pred)
+                render_yield_interval_card(pred)
+                st.caption("Estimación orientativa para revisión agronómica.")
+            else:
+                render_workspace_empty(
+                    "yield", "Tu pronóstico aparecerá aquí",
+                    "Completa los datos de la parcela y estima para ver el rendimiento y su intervalo conformal.",
+                )
 
 
 def _render_vision_section() -> None:
     """Escenario 2: evaluación visual preliminar de hojas y frutos."""
     actual = st.session_state["datos_parcela"]
-    render_parcel_signature(
-        parcela=str(actual.get("parcela", "P-01")),
-        campana=str(actual.get("campana", "2026-II")),
+    render_workspace_intro(
+        "vision",
+        "Escenario 02 · Visión computacional",
+        "Una mirada más clara al cultivo",
+        "Evalúa fotografías de hojas y frutos con una lectura visual preliminar.",
+        str(actual.get("parcela", "P-01")),
+        str(actual.get("campana", "2026-II")),
     )
-    st.markdown('<div class="agro-section-label">Escenario 2 · Visión computacional</div>', unsafe_allow_html=True)
-    st.markdown('<h2 class="agro-section-heading">Evaluación visual preliminar de cultivo</h2>', unsafe_allow_html=True)
 
-    archivo_imagen = st.file_uploader("Subir fotografía (JPG/PNG)", type=["jpg", "jpeg", "png"])
-    ruta_temporal = st.session_state.get("ruta_imagen", "demo_hoja.jpg")
+    image_col, diagnosis_col = st.columns([1.06, 1], gap="large")
+    with image_col:
+        with st.container(key="agro_vision_photo"):
+            photo_slot = st.empty()
+            archivo_imagen = st.file_uploader(
+                "Subir fotografía JPG o PNG", type=["jpg", "jpeg", "png"]
+            )
+            if archivo_imagen is None:
+                with photo_slot.container():
+                    render_vision_sample()
+                ruta_temporal = "demo_hoja.jpg"
+                image_signature = "demo_hoja.jpg"
+            else:
+                with photo_slot.container():
+                    st.image(archivo_imagen, caption="Fotografía cargada", use_container_width=True)
+                image_bytes = archivo_imagen.getvalue()
+                tmp = Path(tempfile.gettempdir()) / Path(archivo_imagen.name).name
+                tmp.write_bytes(image_bytes)
+                ruta_temporal = str(tmp)
+                image_signature = f"{archivo_imagen.name}:{len(image_bytes)}"
+            st.session_state["ruta_imagen"] = ruta_temporal
+            if st.button("Analizar imagen", type="primary", use_container_width=True):
+                st.session_state["vision_result"] = analizar_imagen_cultivo(ruta_temporal)
+                st.session_state["vision_result_signature"] = image_signature
 
-    if archivo_imagen is not None:
-        st.image(archivo_imagen, caption="Imagen cargada", width=340)
-        tmp = Path(tempfile.gettempdir()) / archivo_imagen.name
-        tmp.write_bytes(archivo_imagen.getvalue())
-        ruta_temporal = str(tmp)
-    st.session_state["ruta_imagen"] = ruta_temporal
-
-    if st.button("Analizar imagen ahora", type="primary"):
-        vis = analizar_imagen_cultivo(ruta_temporal)
-        render_vision_diagnosis_panel(vis)
+    with diagnosis_col:
+        with st.container(key="agro_vision_result"):
+            result = st.session_state.get("vision_result")
+            if result and st.session_state.get("vision_result_signature") == image_signature:
+                render_workspace_card_heading(
+                    "Resultado del análisis" if archivo_imagen else "Resultado de demostración"
+                )
+                render_vision_diagnosis_panel(result)
+                st.caption(
+                    "Evaluación preliminar · requiere revisión profesional en campo."
+                    if archivo_imagen else
+                    "Modo demo · este resultado no corresponde a la foto de muestra."
+                )
+            else:
+                render_workspace_card_heading("Resultado de ejemplo")
+                render_vision_diagnosis_panel(
+                    {
+                        "clase": "hoja_sana", "confianza": 0.87, "es_evaluable": True,
+                        "advertencia": "Vista ilustrativa; analiza una imagen para obtener un resultado real",
+                    }
+                )
+                st.caption("Vista ilustrativa · no corresponde a la fotografía cargada.")
+    render_vision_steps()
 
 
 def _formatear_respuesta_seguimiento(resp: Any) -> str:
@@ -342,9 +374,7 @@ def _render_asistente_resultado(estado: dict[str, Any], aprobado_especialista: b
     duracion_ms = estado.get("duracion_ms")
     latencia_txt = f"{float(duracion_ms):.1f} ms" if duracion_ms is not None else "N/A"
 
-    st.success(
-        f"Flujo completado (LLM: {estado.get('modo_llm', 'N/A')} · Latencia: {latencia_txt})"
-    )
+    st.markdown("### Trazabilidad del análisis")
     render_latency_pill(duracion_ms)
 
     if estado.get("requiere_aprobacion_humana") and not aprobado_especialista:
@@ -353,7 +383,6 @@ def _render_asistente_resultado(estado: dict[str, Any], aprobado_especialista: b
             "esperando aprobación del especialista"
         )
 
-    st.markdown("### Trazas de LangGraph")
     render_trace_strip(estado.get("traza_nodos") or [])
 
     col_a, col_b = st.columns(2, gap="medium")
@@ -361,18 +390,18 @@ def _render_asistente_resultado(estado: dict[str, Any], aprobado_especialista: b
         st.write("**Herramientas invocadas:**", estado.get("herramientas_invocadas") or [])
         st.write("**Incertidumbre:**", estado.get("incertidumbre"))
         st.write("**Latencia medida:**", latencia_txt)
-        st.markdown("### Estado Webhook n8n")
+        st.markdown("#### Estado Webhook n8n")
         estado_n8n = estado.get("estado_n8n") or {}
         render_n8n_status_card(estado_n8n)
         with st.expander("Ver detalle técnico n8n (JSON)"):
             st.json(estado_n8n)
 
     with col_b:
-        st.markdown("### Citas documentales (RAG)")
+        st.markdown("#### Respaldo documental")
         rag = estado.get("rag") or {}
         if rag.get("modo") == "demo_provisional":
-            st.info("RAG en modo demo provisional: los fragmentos mostrados no tienen valor documental")
-        if rag.get("hay_respaldo") and rag.get("fragmentos"):
+            st.info("RAG en modo demo provisional: no hay citas documentales verificables.")
+        elif rag.get("hay_respaldo") and rag.get("fragmentos"):
             for frag in rag["fragmentos"]:
                 st.info(
                     f"**{frag['documento']} (pág. {frag['pagina']}):** {frag['texto']}"
@@ -399,28 +428,50 @@ def _render_asistente_resultado(estado: dict[str, Any], aprobado_especialista: b
 def _render_asistente_section() -> None:
     """Escenario 3: asistente contextual con LangGraph, citas RAG, control humano y n8n."""
     actual = st.session_state["datos_parcela"]
-    render_parcel_signature(
-        parcela=str(actual.get("parcela", "P-01")),
-        campana=str(actual.get("campana", "2026-II")),
+    render_workspace_intro(
+        "assistant",
+        "Escenario 03 · Asistente y RAG",
+        "Preguntas de campo, respuestas con respaldo",
+        "Conecta los datos de la parcela con conocimiento agronómico verificable.",
+        str(actual.get("parcela", "P-01")),
+        str(actual.get("campana", "2026-II")),
     )
-    st.markdown('<div class="agro-section-label">Escenario 3 · LangGraph, RAG y n8n</div>', unsafe_allow_html=True)
-    st.markdown('<h2 class="agro-section-heading">Asistente agronómico y ficha de campaña</h2>', unsafe_allow_html=True)
-
-    col_ctl1, col_ctl2 = st.columns(2)
-    with col_ctl1:
-        aprobado_especialista = st.checkbox(
-            "Aprobación expresa del especialista (Human-in-the-Loop)",
-            value=False,
-        )
-    with col_ctl2:
-        enviar_n8n = st.checkbox("Enviar ficha al Webhook de n8n", value=False)
-
-    consulta = st.text_input(
-        "Consulta para el asistente / plan de inspección",
-        value="¿Qué inspección adicional corresponde ante manchas foliares observadas?",
+    st.session_state.setdefault(
+        "assistant_initial_query",
+        "¿Qué inspección adicional corresponde ante manchas foliares observadas?",
     )
 
-    if st.button("Ejecutar análisis integrado (LangGraph)", type="primary"):
+    query_col, answer_col = st.columns([0.92, 1.28], gap="large")
+    with query_col:
+        with st.container(key="agro_assistant_query"):
+            render_workspace_card_heading("Consulta agronómica")
+            suggestions = (
+                ("Inspección foliar", "¿Qué inspección adicional corresponde ante manchas foliares observadas?"),
+                ("Monitoreo", "¿Cómo organizar el monitoreo de esta parcela?"),
+                ("Seguimiento", "¿Qué datos faltan para planificar el seguimiento de la campaña?"),
+            )
+            suggestion_cols = st.columns(3, gap="small")
+            for idx, (label, prompt) in enumerate(suggestions):
+                with suggestion_cols[idx]:
+                    if st.button(label, key=f"assistant_prompt_{idx}", use_container_width=True):
+                        st.session_state["assistant_initial_query"] = prompt
+            consulta = st.text_area(
+                "Consulta para el asistente / plan de inspección",
+                key="assistant_initial_query", height=126,
+            )
+            run_analysis = st.button(
+                "Analizar consulta", type="primary", use_container_width=True
+            )
+
+        with st.container(key="agro_assistant_controls"):
+            render_workspace_card_heading("Control humano y automatización")
+            aprobado_especialista = st.checkbox(
+                "Aprobación expresa del especialista (Human-in-the-Loop)", value=False
+            )
+            enviar_n8n = st.checkbox("Enviar ficha al Webhook de n8n", value=False)
+            st.caption("El envío requiere aprobación expresa cuando el análisis la solicita.")
+
+    if run_analysis:
         estado = ejecutar_agente(
             datos_parcela=st.session_state.get("datos_parcela", {}),
             ruta_imagen=st.session_state.get("ruta_imagen", "demo_hoja.jpg"),
@@ -433,13 +484,44 @@ def _render_asistente_section() -> None:
             ficha = estado.get("ficha_final") or {}
             st.session_state["chat_history"].append({"role": "user", "content": consulta})
             st.session_state["chat_history"].append(
-                {
-                    "role": "assistant",
-                    "content": ficha.get("recomendacion_de_monitoreo", ""),
-                }
+                {"role": "assistant", "content": ficha.get("recomendacion_de_monitoreo", "")}
             )
 
     ultimo_estado = st.session_state.get("ultimo_estado")
+    with answer_col:
+        with st.container(key="agro_assistant_answer"):
+            render_workspace_card_heading(
+                "Respuesta con respaldo" if ultimo_estado else "Vista de ejemplo"
+            )
+            if ultimo_estado and not ultimo_estado.get("errores"):
+                ficha = ultimo_estado.get("ficha_final") or {}
+                st.markdown(ficha.get("recomendacion_de_monitoreo") or "Sin recomendación disponible.")
+                if ultimo_estado.get("requiere_aprobacion_humana") and not aprobado_especialista:
+                    st.warning("Pendiente de revisión profesional")
+                else:
+                    st.success("Análisis completado")
+                with st.container(key="agro_assistant_sources"):
+                    st.markdown("#### Fuentes consultadas")
+                    rag = ultimo_estado.get("rag") or {}
+                    if rag.get("modo") == "demo_provisional":
+                        st.info("Modo demo: sin respaldo documental verificable.")
+                    elif rag.get("hay_respaldo") and rag.get("fragmentos"):
+                        for frag in rag["fragmentos"]:
+                            st.markdown(f"**{frag['documento']} · pág. {frag['pagina']}**")
+                            st.caption(str(frag["texto"]))
+                    else:
+                        st.info("No se encontraron fuentes pertinentes en el corpus.")
+            else:
+                st.write(
+                    "Documenta los síntomas observados, compara hojas de la misma parcela "
+                    "y verifica los hallazgos en campo."
+                )
+                st.caption("Ejemplo visual · la respuesta real aparecerá después del análisis.")
+                with st.container(key="agro_assistant_sources"):
+                    st.markdown("#### Fuentes consultadas")
+                    st.caption("Las citas verificables aparecerán aquí tras analizar la consulta.")
+
+    render_assistant_steps()
     if not ultimo_estado:
         return
 

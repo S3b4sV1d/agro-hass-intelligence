@@ -161,6 +161,28 @@ def inject_styles() -> None:
             padding-bottom: 52px;
         }}
 
+        /* Las vistas internas comparten un header de ancho completo y contenido editorial. */
+        .block-container:has(.agro-brand--inner),
+        [data-testid="stMainBlockContainer"]:has(.agro-brand--inner) {{
+            max-width: 100% !important;
+            padding: 0 0 56px 0 !important;
+        }}
+
+        .stApp:has(.agro-brand--inner) {{
+            overflow-x: hidden;
+        }}
+
+        .block-container:has(.agro-brand--inner) > [data-testid="stVerticalBlock"] > :not(:has(.agro-brand--inner)),
+        [data-testid="stMainBlockContainer"]:has(.agro-brand--inner) > [data-testid="stVerticalBlock"] > :not(:has(.agro-brand--inner)) {{
+            width: 100% !important;
+            max-width: 1200px !important;
+            padding-left: 48px !important;
+            padding-right: 48px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            box-sizing: border-box !important;
+        }}
+
         /* Modo pantalla completa de borde a borde exclusivamente en Inicio (Propuesta 2) */
         .stApp:has(.agro-cinema-stage) {{
             overflow-x: hidden;
@@ -399,6 +421,56 @@ def inject_styles() -> None:
             border: none;
             border-top: 1px solid {HAIRLINE};
             margin: 8px 0 28px 0;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--inner) {{
+            width: 100vw !important;
+            max-width: 100vw !important;
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            scrollbar-width: none;
+            background: linear-gradient(180deg, #472B18 0%, #5B3A22 100%) !important;
+            border-bottom: 1px solid rgba(233, 220, 195, 0.16) !important;
+            border-radius: 0 !important;
+            padding: 18px 64px 16px 64px !important;
+            margin-top: -16px !important;
+            margin-bottom: 24px !important;
+            box-sizing: border-box !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--inner)::-webkit-scrollbar {{
+            display: none;
+        }}
+
+        @media (max-width: 700px) {{
+            .stApp:has(.agro-brand--inner) [data-testid="stExpandSidebarButton"] {{
+                transform: translateY(68px) !important;
+            }}
+        }}
+
+        .agro-brand.agro-brand--inner,
+        .agro-brand.agro-brand--inner span,
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--inner) button,
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--inner) button p {{
+            color: #FBF7EE !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--inner) button:hover,
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--inner) button:hover p {{
+            color: #FAF5EA !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--inner) button[kind="primary"],
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--inner) [data-testid="stBaseButton-primary"],
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--inner) [data-testid="baseButton-primary"] {{
+            border-bottom: 2px solid #D6BA8A !important;
+            color: #FBF7EE !important;
+        }}
+
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--inner) button[kind="primary"] p,
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--inner) [data-testid="stBaseButton-primary"] p,
+        [data-testid="stHorizontalBlock"]:has(.agro-brand--inner) [data-testid="baseButton-primary"] p {{
+            color: #FBF7EE !important;
         }}
 
         .stApp:has(.agro-brand--hero) [data-testid="stExpandSidebarButton"],
@@ -1019,6 +1091,309 @@ def inject_styles() -> None:
             font-weight: 500;
             line-height: 1.15;
             margin: 0 0 20px 0;
+        }}
+
+        /* Espacios de trabajo editoriales: Rendimiento, Visión y Asistente. */
+        .agro-workspace-intro {{
+            position: relative;
+            min-height: 178px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            border-bottom: 1px solid {HAIRLINE_STRONG};
+            margin: 0 0 24px 0;
+            padding: 12px 0 20px 0;
+        }}
+
+        .agro-workspace-copy {{
+            position: relative;
+            z-index: 2;
+            max-width: 780px;
+        }}
+
+        .agro-workspace-eyebrow {{
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: {OLIVE_INK};
+            margin-bottom: 8px;
+        }}
+
+        .agro-workspace-intro h1 {{
+            font-family: 'Fraunces', Georgia, serif !important;
+            font-size: clamp(32px, 3.2vw, 44px) !important;
+            line-height: 1.08 !important;
+            letter-spacing: -0.025em;
+            margin: 0 0 8px 0 !important;
+        }}
+
+        .agro-workspace-intro p {{
+            font-size: 15px;
+            line-height: 1.5;
+            color: {INK_SECONDARY};
+            margin: 0 0 12px 0;
+        }}
+
+        .agro-workspace-parcel {{
+            display: inline-block;
+            border: 1px solid {HAIRLINE_STRONG};
+            border-radius: 999px;
+            background: rgba(245, 238, 223, 0.86);
+            color: {OLIVE_INK};
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            padding: 5px 11px;
+        }}
+
+        .agro-workspace-art {{
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 42%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.86;
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%);
+            mask-image: linear-gradient(90deg, transparent, #000 42%);
+        }}
+
+        .agro-workspace-intro--assistant::after,
+        .agro-workspace-intro--vision::after {{
+            content: '';
+            position: absolute;
+            top: -70px;
+            right: -42px;
+            width: 300px;
+            height: 300px;
+            border: 1px solid rgba(110, 127, 46, 0.20);
+            border-radius: 44% 56% 58% 42%;
+            transform: rotate(-28deg);
+            box-shadow: 0 0 0 28px rgba(110, 127, 46, 0.035),
+                        0 0 0 58px rgba(110, 127, 46, 0.025);
+            pointer-events: none;
+        }}
+
+        .st-key-agro_yield_form,
+        .st-key-agro_yield_result,
+        .st-key-agro_vision_result,
+        .st-key-agro_assistant_query,
+        .st-key-agro_assistant_controls,
+        .st-key-agro_assistant_answer {{
+            background: rgba(250, 245, 234, 0.88);
+            border: 1px solid {HAIRLINE_STRONG};
+            border-radius: 16px;
+            padding: 22px 24px;
+            box-shadow: 0 10px 26px rgba(91, 58, 34, 0.06);
+        }}
+
+        .st-key-agro_yield_result {{
+            border-color: rgba(110, 127, 46, 0.55);
+            min-height: 460px;
+        }}
+
+        .st-key-agro_vision_result {{
+            min-height: 480px;
+            border-color: rgba(176, 120, 52, 0.32);
+        }}
+
+        .st-key-agro_assistant_answer {{
+            min-height: 430px;
+        }}
+
+        .st-key-agro_assistant_controls {{
+            margin-top: 12px;
+        }}
+
+        .agro-workspace-card-heading h3 {{
+            font-family: 'Fraunces', Georgia, serif !important;
+            font-size: 25px !important;
+            line-height: 1.15;
+            color: {INK_PRIMARY};
+            margin: 0 0 8px 0 !important;
+        }}
+
+        .agro-workspace-card-heading p {{
+            font-size: 13px;
+            color: {INK_SECONDARY};
+            margin: 0 0 14px 0;
+        }}
+
+        .st-key-agro_yield_form [data-testid="stHorizontalBlock"]:has(button[key^="preset_parcela_"]) {{
+            gap: 6px !important;
+        }}
+
+        .st-key-agro_yield_form [data-testid="stWidgetLabel"] p,
+        .st-key-agro_vision_photo [data-testid="stWidgetLabel"] p,
+        .st-key-agro_assistant_query [data-testid="stWidgetLabel"] p {{
+            font-size: 12px !important;
+            font-weight: 600 !important;
+        }}
+
+        .st-key-agro_yield_form button[kind="primary"],
+        .st-key-agro_vision_photo button[kind="primary"],
+        .st-key-agro_assistant_query button[kind="primary"] {{
+            min-height: 44px !important;
+            font-weight: 600 !important;
+        }}
+
+        .agro-yield-summary-label {{
+            font-family: 'IBM Plex Mono', monospace;
+            color: {OLIVE_INK};
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            margin-bottom: 6px;
+        }}
+
+        .agro-yield-summary-value {{
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: clamp(56px, 5vw, 76px);
+            line-height: 1;
+            color: {OLIVE_INK};
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }}
+
+        .agro-yield-summary-value span {{
+            font-size: 30px;
+            color: {OLIVE_INK};
+        }}
+
+        .agro-yield-summary-meta {{
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            border-top: 1px solid {HAIRLINE};
+            margin-top: 22px;
+            padding-top: 13px;
+            font-size: 12px;
+            color: {INK_SECONDARY};
+        }}
+
+        .agro-yield-summary-model {{
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            color: {INK_MUTED};
+            margin-top: 10px;
+        }}
+
+        .agro-workspace-empty {{
+            min-height: 315px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+        }}
+
+        .agro-workspace-empty-mark {{
+            color: {OLIVE};
+            font-size: 40px;
+            line-height: 1;
+            margin-bottom: 14px;
+        }}
+
+        .agro-workspace-empty h3 {{
+            font-family: 'Fraunces', Georgia, serif !important;
+            font-size: 25px !important;
+            margin: 0 0 8px 0 !important;
+        }}
+
+        .agro-workspace-empty p {{
+            color: {INK_SECONDARY};
+            font-size: 13px;
+            max-width: 320px;
+        }}
+
+        .agro-vision-sample {{
+            position: relative;
+            overflow: hidden;
+            border-radius: 14px;
+            margin: 0 0 10px 0;
+            box-shadow: 0 10px 24px rgba(33, 49, 18, 0.15);
+        }}
+
+        .agro-vision-sample img {{
+            display: block;
+            width: 100%;
+            aspect-ratio: 1.65;
+            object-fit: cover;
+        }}
+
+        .agro-vision-sample figcaption {{
+            position: absolute;
+            left: 16px;
+            bottom: 15px;
+            background: rgba(33, 49, 18, 0.72);
+            color: #FBF7EE;
+            font-size: 11px;
+            padding: 6px 10px;
+            border-radius: 999px;
+        }}
+
+        .agro-vision-steps,
+        .agro-assistant-steps {{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-top: 1px solid {HAIRLINE_STRONG};
+            margin-top: 26px;
+            padding-top: 18px;
+        }}
+
+        .agro-vision-steps > div {{
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }}
+
+        .agro-vision-steps strong,
+        .agro-assistant-steps span {{
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 17px;
+            font-weight: 500;
+            color: {INK_PRIMARY};
+        }}
+
+        .agro-vision-steps span {{
+            color: {INK_SECONDARY};
+            font-size: 12px;
+        }}
+
+        .agro-assistant-steps b {{
+            color: {OLIVE};
+        }}
+
+        .agro-assistant-steps .agro-assistant-review {{
+            color: {OCHRE};
+        }}
+
+        .st-key-agro_assistant_query [data-testid="stHorizontalBlock"] button {{
+            font-size: 11px !important;
+            padding-left: 8px !important;
+            padding-right: 8px !important;
+        }}
+
+        .st-key-agro_assistant_sources {{
+            background: rgba(233, 220, 195, 0.42);
+            border: 1px solid {HAIRLINE};
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 18px;
+        }}
+
+        @media (max-width: 860px) {{
+            .agro-workspace-intro {{ min-height: 190px; }}
+            .agro-workspace-art {{ opacity: 0.22; width: 65%; }}
+            .agro-workspace-intro h1 {{ font-size: 31px !important; }}
+            .agro-vision-steps,
+            .agro-assistant-steps {{ flex-wrap: wrap; }}
         }}
 
         /* Tarjetas modulares y escenarios con micro-interacción táctil */

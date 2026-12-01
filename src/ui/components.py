@@ -12,6 +12,7 @@ import streamlit as st
 SECTIONS = ["Inicio", "Rendimiento", "Visión", "Asistente y RAG", "Arquitectura"]
 
 _HERO_ASSET_PATH = Path(__file__).resolve().parent / "assets" / "hero_valle.jpg"
+_VISION_SAMPLE_PATH = Path(__file__).resolve().parent / "assets" / "vision_hoja_muestra.png"
 
 _BRAND_LEAF_SVG = (
     '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" '
@@ -66,6 +67,13 @@ def _get_hero_valle_data_uri() -> str:
         return ""
     encoded = base64.b64encode(_HERO_ASSET_PATH.read_bytes()).decode("ascii")
     return f"data:image/jpeg;base64,{encoded}"
+
+
+@functools.lru_cache(maxsize=1)
+def _get_vision_sample_data_uri() -> str:
+    """Fotografía editorial de muestra para la vista inicial de Visión."""
+    encoded = base64.b64encode(_VISION_SAMPLE_PATH.read_bytes()).decode("ascii")
+    return f"data:image/png;base64,{encoded}"
 
 _SPECIMEN_SVG = (
     '<svg width="92" height="80" viewBox="0 0 92 80" fill="none" '
@@ -134,13 +142,12 @@ def render_header() -> str:
 
     active = st.session_state["active_section"]
     is_hero = active == "Inicio"
-    brand_cls = "agro-brand agro-brand--hero" if is_hero else "agro-brand"
-    leaf_svg = _BRAND_LEAF_HERO_SVG if is_hero else _BRAND_LEAF_SVG
+    brand_cls = "agro-brand agro-brand--hero" if is_hero else "agro-brand agro-brand--inner"
 
     cols = st.columns([2.4, 0.65, 1.0, 0.72, 1.35, 1.05])
 
     with cols[0]:
-        _render_html(f'<div class="{brand_cls}">{leaf_svg}<span>AgroHass Intelligence</span></div>')
+        _render_html(f'<div class="{brand_cls}">{_BRAND_LEAF_HERO_SVG}<span>AgroHass Intelligence</span></div>')
 
     for idx, section in enumerate(SECTIONS, start=1):
         with cols[idx]:
@@ -149,8 +156,6 @@ def render_header() -> str:
                 if active != section:
                     _navigate_to(section)
 
-    if not is_hero:
-        _render_html('<hr class="agro-header-divider">')
     return st.session_state["active_section"]
 
 
@@ -160,6 +165,90 @@ def render_parcel_signature(parcela: str = "P-01", campana: str = "2026-II") -> 
     safe_c = html.escape(str(campana))
     _render_html(
         f'<span class="agro-sig-id"><span class="agro-sig-dot"></span>{safe_p} · {safe_c}</span>'
+    )
+
+
+def render_workspace_intro(
+    section: str, eyebrow: str, title: str, lead: str, parcela: str, campana: str
+) -> None:
+    """Presenta las vistas internas aprobadas sin alterar Inicio ni Arquitectura."""
+    artwork = _get_hero_valle_data_uri() if section == "yield" else ""
+    art_markup = (
+        f'<div class="agro-workspace-art" style="background-image: url({artwork});"></div>'
+        if artwork else ""
+    )
+    _render_html(
+        f'<section class="agro-workspace-intro agro-workspace-intro--{section}">'
+        f'<div class="agro-workspace-copy">'
+        f'<div class="agro-workspace-eyebrow">{html.escape(eyebrow)}</div>'
+        f'<h1>{html.escape(title)}</h1>'
+        f'<p>{html.escape(lead)}</p>'
+        f'<span class="agro-workspace-parcel">● &nbsp;{html.escape(parcela)} · {html.escape(campana)}</span>'
+        f'</div>{art_markup}</section>'
+    )
+
+
+def render_workspace_card_heading(title: str, detail: str = "") -> None:
+    """Encabezado compacto para los paneles editoriales de trabajo."""
+    detail_markup = f'<p>{html.escape(detail)}</p>' if detail else ""
+    _render_html(
+        f'<div class="agro-workspace-card-heading"><h3>{html.escape(title)}</h3>{detail_markup}</div>'
+    )
+
+
+def render_workspace_empty(kind: str, title: str, detail: str) -> None:
+    """Estado inicial legible antes de ejecutar una herramienta."""
+    _render_html(
+        f'<div class="agro-workspace-empty agro-workspace-empty--{kind}">'
+        f'<span class="agro-workspace-empty-mark">✦</span>'
+        f'<h3>{html.escape(title)}</h3><p>{html.escape(detail)}</p></div>'
+    )
+
+
+def render_yield_summary(pred: dict[str, Any]) -> None:
+    """Da protagonismo al resultado real de rendimiento sin ocultar su incertidumbre."""
+    estimate = float(pred["rendimiento_estimado_t_ha"])
+    model = html.escape(str(pred.get("modelo_usado", "Modelo de rendimiento")))
+    mae = float(pred["error_esperado_mae"])
+    _render_html(
+        f'<div class="agro-yield-summary agro-reveal">'
+        f'<div class="agro-yield-summary-label">Rendimiento estimado</div>'
+        f'<div class="agro-yield-summary-value">{estimate:.2f}<span> t/ha</span></div>'
+        f'<div class="agro-yield-summary-meta"><span>Intervalo conformal · 90 %</span>'
+        f'<span>Error esperado ± {mae:.2f} t/ha</span></div>'
+        f'<div class="agro-yield-summary-model">{model}</div></div>'
+    )
+
+
+def render_vision_sample() -> None:
+    """Muestra una imagen ilustrativa sin presentarla como análisis realizado."""
+    _render_html(
+        f'<figure class="agro-vision-sample">'
+        f'<img src="{_get_vision_sample_data_uri()}" alt="Hoja de palta Hass de muestra en un cultivo"/>'
+        f'<figcaption>Vista de muestra · Puedes subir tu propia fotografía</figcaption>'
+        f'</figure>'
+    )
+
+
+def render_vision_steps() -> None:
+    """Explica el flujo de evaluación visual en tres pasos."""
+    _render_html(
+        '<div class="agro-vision-steps">'
+        '<div><strong>01 · Captura</strong><span>Fotografía clara de hoja o fruto</span></div>'
+        '<div><strong>02 · Análisis</strong><span>Clase y nivel de confianza</span></div>'
+        '<div><strong>03 · Revisión</strong><span>Validación profesional en campo</span></div>'
+        '</div>'
+    )
+
+
+def render_assistant_steps() -> None:
+    """Expone el recorrido del asistente y su punto de control humano."""
+    _render_html(
+        '<div class="agro-assistant-steps">'
+        '<span>Validar</span><b>→</b><span>Consultar</span><b>→</b>'
+        '<span>Sintetizar</span><b>⇢</b><span class="agro-assistant-review">'
+        'Si falta aprobación: pausa</span><b>·</b><span>Si procede: registrar</span>'
+        '</div>'
     )
 
 
