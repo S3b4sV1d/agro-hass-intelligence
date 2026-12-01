@@ -314,13 +314,15 @@ def main() -> int:
 
     elif args.modo == "cv":
         dev = df[df.split != "test"]
-        filas = []
+        filas, oof = [], []
         for k in range(N_FOLDS):
             print(f"\n--- Fold {k} (fincas de validación: {sorted(dev[dev.fold_cv == k].finca.unique())}) ---")
             m, _ = entrenar(dev[dev.fold_cv != k], None, args.arch, args.ep_cabeza, args.ep_ft, args.paciencia, args.batch, dispositivo)
-            va = dev[dev.fold_cv == k]
+            va = dev[dev.fold_cv == k].copy()
+            va["p_mancha"] = predecir(m, va, dispositivo)
+            oof.append(va)
             y = (va["clase"] == CLASES[1]).astype(int).to_numpy()
-            mk = metricas(y, predecir(m, va, dispositivo))
+            mk = metricas(y, va["p_mancha"].to_numpy())
             filas.append({"fold": k, **{c: mk[c] for c in ("balanced_accuracy", "f1_macro", "recall_sana", "recall_mancha")}})
         tabla = pd.DataFrame(filas)
         print("\n", tabla.round(3).to_string(index=False))
@@ -329,6 +331,11 @@ def main() -> int:
             print(f"  {c}: {tabla[c].mean():.3f} ± {tabla[c].std():.3f}")
         RESULTADOS_DIR.mkdir(parents=True, exist_ok=True)
         tabla.to_csv(RESULTADOS_DIR / "cv_por_fincas.csv", index=False)
+        oof = pd.concat(oof)
+        cols = ["image_id", "ruta_256", "clase", "finca", "modelo", "metodo_captura", "estado_visual", "etiqueta_original", "fold_cv", "p_mancha"]
+        oof[cols].to_csv(RESULTADOS_DIR / "cv_predicciones.csv", index=False)
+        print("\nPor finca (fuera de fold):\n" + desglose(oof, "finca").to_string(index=False))
+        print("\nPor modelo:\n" + desglose(oof, "modelo").to_string(index=False))
 
     else:
         if not args.confirmar_test:
