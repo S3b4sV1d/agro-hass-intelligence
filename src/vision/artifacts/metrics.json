@@ -1,0 +1,216 @@
+{
+  "device_entrenamiento": "cuda",
+  "gpu_nombre": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "cuda_available": true,
+  "semilla": 42,
+  "umbral_confianza": 0.55,
+  "dataset_audit": {
+    "dataset_root": "C:\\Users\\seba9\\.gemini\\antigravity\\scratch\\hass_dataset\\extracted\\dataset_HASS",
+    "mascaras_excluidas": 2097,
+    "corruptas_descartadas": 0,
+    "duplicadas_md5_descartadas": 0,
+    "total_imagenes_validas": 2097,
+    "train_imagenes": 1547,
+    "test_imagenes": 550,
+    "dano_mecanico_muestras": 0,
+    "clases_originales": {
+      "Pecosa_pseudocercospora": 1038,
+      "Boeremia": 340,
+      "Diaporthe_cladosporium": 267,
+      "Healthy": 264,
+      "mixed": 188
+    },
+    "clases_visuales": {
+      "mancha_visible": 1833,
+      "hoja_sana": 264
+    },
+    "train_fincas": [
+      "Bolivar/F04",
+      "Bolivar/F05",
+      "Bolivar/F06",
+      "Roldanillo/F01",
+      "Roldanillo/F02",
+      "Roldanillo/F08",
+      "Trujillo/F03",
+      "Trujillo/F11"
+    ],
+    "test_fincas": [
+      "Bolivar/F07",
+      "Roldanillo/F09",
+      "Trujillo/F10"
+    ]
+  },
+  "ganador": {
+    "arch": "efficientnet_b0",
+    "nombre": "EfficientNet-B0 (fine-tuning)",
+    "hiperparametros": {
+      "lr": 0.0003,
+      "weight_decay": 0.001,
+      "dropout": 0.3,
+      "unfreeze_blocks": 3
+    },
+    "cv_metrics": {
+      "accuracy": 0.8804137039431157,
+      "macro_f1": 0.7516127660423897,
+      "recall_mancha": 0.917037037037037,
+      "precision_mancha": 0.9443173150266971,
+      "recall_sana": 0.6294416243654822,
+      "f1_sana": 0.5727482678983834,
+      "f1_mancha": 0.9304772641863961
+    },
+    "test_metrics": {
+      "accuracy": 0.8963636363636364,
+      "macro_f1": 0.7859703020993343,
+      "recall_mancha": 0.9192546583850931,
+      "precision_mancha": 0.961038961038961,
+      "recall_sana": 0.7313432835820896,
+      "f1_sana": 0.632258064516129,
+      "f1_mancha": 0.9396825396825397,
+      "balanced_accuracy": 0.8252989709835914
+    },
+    "confusion_matrix": [
+      [
+        49,
+        18
+      ],
+      [
+        39,
+        444
+      ]
+    ],
+    "ic95_bootstrap": {
+      "macro_f1": [
+        0.7321,
+        0.8332
+      ],
+      "balanced_accuracy": [
+        0.7721,
+        0.8767
+      ],
+      "recall_mancha": [
+        0.8928,
+        0.9435
+      ],
+      "recall_sana": [
+        0.6308,
+        0.8358
+      ]
+    },
+    "solo_2311DRK48G_test": {
+      "n": 380,
+      "macro_f1": 0.7779605263157895,
+      "balanced_accuracy": 0.8081636545705975,
+      "recall_mancha": 0.8849840255591054,
+      "recall_sana": 0.7313432835820896
+    },
+    "nota_calibracion": "Las probabilidades softmax no están calibradas; en fincas/dispositivos no vistos pueden ocurrir errores con confianza alta, y 263/264 imágenes sanas del dataset provienen del modelo EXIF 2311DRK48G."
+  },
+  "grid_search": {
+    "rgb_logreg_best": {
+      "clf__C": 1.0,
+      "clf__class_weight": null
+    },
+    "mobilenet_frozen_best": {
+      "clf__C": 0.01,
+      "clf__class_weight": "balanced"
+    },
+    "mobilenet_v3_large": [
+      {
+        "arch": "mobilenet_v3_large",
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "dropout": 0.2,
+        "unfreeze_blocks": 2,
+        "accuracy": 0.9069166127989657,
+        "macro_f1": 0.7418798665183537,
+        "recall_mancha": 0.9777777777777777,
+        "precision_mancha": 0.9205020920502092,
+        "recall_sana": 0.4213197969543147,
+        "f1_sana": 0.535483870967742,
+        "f1_mancha": 0.9482758620689655,
+        "cv_seconds": 135.7
+      },
+      {
+        "arch": "mobilenet_v3_large",
+        "lr": 0.0003,
+        "weight_decay": 0.0001,
+        "dropout": 0.2,
+        "unfreeze_blocks": 2,
+        "accuracy": 0.8959276018099548,
+        "macro_f1": 0.7201912523184738,
+        "recall_mancha": 0.9674074074074074,
+        "precision_mancha": 0.9177793394237527,
+        "recall_sana": 0.40609137055837563,
+        "f1_sana": 0.4984423676012461,
+        "f1_mancha": 0.9419401370357015,
+        "cv_seconds": 133.4
+      },
+      {
+        "arch": "mobilenet_v3_large",
+        "lr": 0.0003,
+        "weight_decay": 0.001,
+        "dropout": 0.3,
+        "unfreeze_blocks": 4,
+        "accuracy": 0.9036845507433743,
+        "macro_f1": 0.7083912642497403,
+        "recall_mancha": 0.9866666666666667,
+        "precision_mancha": 0.9104579630895421,
+        "recall_sana": 0.3350253807106599,
+        "f1_sana": 0.4697508896797153,
+        "f1_mancha": 0.9470316388197654,
+        "cv_seconds": 128.8
+      }
+    ],
+    "efficientnet_b0": [
+      {
+        "arch": "efficientnet_b0",
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "dropout": 0.2,
+        "unfreeze_blocks": 2,
+        "accuracy": 0.8597285067873304,
+        "macro_f1": 0.7204244031830238,
+        "recall_mancha": 0.8970370370370371,
+        "precision_mancha": 0.939487975174554,
+        "recall_sana": 0.6040609137055838,
+        "f1_sana": 0.5230769230769231,
+        "f1_mancha": 0.9177718832891246,
+        "cv_seconds": 131.3
+      },
+      {
+        "arch": "efficientnet_b0",
+        "lr": 0.0003,
+        "weight_decay": 0.0001,
+        "dropout": 0.2,
+        "unfreeze_blocks": 2,
+        "accuracy": 0.8526179702650291,
+        "macro_f1": 0.7169595110771582,
+        "recall_mancha": 0.8851851851851852,
+        "precision_mancha": 0.942429022082019,
+        "recall_sana": 0.6294416243654822,
+        "f1_sana": 0.5210084033613446,
+        "f1_mancha": 0.9129106187929718,
+        "cv_seconds": 125.0
+      },
+      {
+        "arch": "efficientnet_b0",
+        "lr": 0.0003,
+        "weight_decay": 0.001,
+        "dropout": 0.3,
+        "unfreeze_blocks": 3,
+        "accuracy": 0.8804137039431157,
+        "macro_f1": 0.7516127660423897,
+        "recall_mancha": 0.917037037037037,
+        "precision_mancha": 0.9443173150266971,
+        "recall_sana": 0.6294416243654822,
+        "f1_sana": 0.5727482678983834,
+        "f1_mancha": 0.9304772641863961,
+        "cv_seconds": 138.9
+      }
+    ]
+  },
+  "demo_imagenes": {
+    "demo_hoja.jpg": "C:\\Users\\seba9\\.gemini\\antigravity\\scratch\\hass_dataset\\extracted\\dataset_HASS\\conventional_camera\\Pecosa_pseudocercospora\\Bolivar\\F07\\advanced\\pecosa_bolivar_finca03_avanzada_065.jpg",
+    "demo_hoja_sana.jpg": "C:\\Users\\seba9\\.gemini\\antigravity\\scratch\\hass_dataset\\extracted\\dataset_HASS\\conventional_camera\\Healthy\\Bolivar\\F07\\sana_bolivar_finca04_020.jpg"
+  }
+}
