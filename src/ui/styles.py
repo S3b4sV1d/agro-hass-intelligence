@@ -173,6 +173,7 @@ def inject_styles() -> None:
 
         .block-container:has(.agro-cinema-stage),
         [data-testid="stMainBlockContainer"]:has(.agro-cinema-stage) {{
+            position: relative !important;
             max-width: 100% !important;
             padding-top: 0 !important;
             padding-left: 0 !important;
@@ -400,17 +401,29 @@ def inject_styles() -> None:
             margin: 8px 0 28px 0;
         }}
 
-        /* Header armonizado sobre el hero cinemático en Inicio */
+        .stApp:has(.agro-brand--hero) [data-testid="stExpandSidebarButton"],
+        .stApp:has(.agro-brand--hero) [data-testid="stExpandSidebarButton"] svg {{
+            color: rgba(245, 238, 223, 0.85) !important;
+            fill: rgba(245, 238, 223, 0.85) !important;
+        }}
+
+        /* Header flotante semitransparente sobre la foto del valle (Propuesta 2) */
         [data-testid="stHorizontalBlock"]:has(.agro-brand--hero) {{
-            background: linear-gradient(180deg, rgba(44, 26, 15, 0.96) 0%, rgba(64, 39, 23, 0.94) 100%);
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            height: 68px !important;
+            background: linear-gradient(90deg, rgba(58, 35, 20, 0.72) 0%, rgba(58, 35, 20, 0.34) 54%, rgba(32, 19, 10, 0.22) 100%) !important;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             border: none !important;
-            border-bottom: 1px solid rgba(233, 220, 195, 0.14) !important;
+            border-bottom: 1px solid rgba(250, 245, 234, 0.12) !important;
             border-radius: 0 !important;
             padding: 18px 64px 16px 64px !important;
-            margin-top: -16px !important;
-            margin-bottom: -16px !important;
-            position: relative;
-            z-index: 10;
+            margin: 0 !important;
+            z-index: 20 !important;
         }}
 
         .agro-brand.agro-brand--hero,
@@ -450,11 +463,15 @@ def inject_styles() -> None:
         }}
 
         /* Hero cinemático: Valle Peruano */
+        [data-testid="stElementContainer"]:has(.agro-cinema-stage) {{
+            margin-top: -32px !important;
+        }}
+
         .agro-cinema-stage {{
             position: relative;
             overflow: hidden;
-            min-height: calc(100vh - 148px);
-            padding: 104px 64px 168px 64px;
+            min-height: calc(100vh - 99px);
+            padding: 150px 64px 164px 64px;
             background-color: #482C19;
             background-size: cover;
             background-position: center right;
