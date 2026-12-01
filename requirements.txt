@@ -11,3 +11,7 @@ requests>=2.32
 pytest>=8.2
 pypdf>=4.2
 faiss-cpu>=1.8
+torch>=2.5
+torchvision>=0.20
+matplotlib>=3.8
+openpyxl>=3.1

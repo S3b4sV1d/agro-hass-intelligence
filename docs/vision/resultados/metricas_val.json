@@ -1,0 +1,38 @@
+{
+  "n": 296,
+  "balanced_accuracy": 0.9585883312933496,
+  "f1_macro": 0.9691119691119692,
+  "recall_sana": 0.9210526315789473,
+  "recall_mancha": 0.9961240310077519,
+  "precision_sana": 0.9722222222222222,
+  "precision_mancha": 0.9884615384615385,
+  "matriz_confusion[real][pred]": [
+    [
+      35,
+      3
+    ],
+    [
+      1,
+      257
+    ]
+  ],
+  "solo_2311DRK48G": {
+    "n": 124,
+    "balanced_accuracy": 0.9605263157894737,
+    "f1_macro": 0.970880626223092,
+    "recall_sana": 0.9210526315789473,
+    "recall_mancha": 1.0,
+    "precision_sana": 1.0,
+    "precision_mancha": 0.9662921348314607,
+    "matriz_confusion[real][pred]": [
+      [
+        35,
+        3
+      ],
+      [
+        0,
+        86
+      ]
+    ]
+  }
+}
