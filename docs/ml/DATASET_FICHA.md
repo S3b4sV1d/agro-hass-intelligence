@@ -60,7 +60,7 @@ Campos de `ParcelaInput` sin datos públicos: `edad_cultivo_anios`, `riego`, `fe
 |---|---|---|---|---|
 | SIEA/MIDAGRI | 15 368 | 14 378 | 14 508 | 20 178 |
 
-El promedio del rendimiento certificado SENASA en este dataset es 15.2 t/ha en 2023 y 13.9 t/ha en 2024. Son indicadores distintos (estimación certificada por lugar frente a estadística regional de producción) y no se mezclan en el modelo.
+El promedio del rendimiento certificado SENASA en este dataset es 15.2 t/ha en 2023 y 14.1 t/ha en 2024. Son indicadores distintos (estimación certificada por lugar frente a estadística regional de producción) y no se mezclan en el modelo.
 
 ## 6. Sesgos y límites
 - Una sola región (Ica) y dos campañas: no hay evidencia para otras regiones o años.
