@@ -29,3 +29,4 @@ models/*.pkl
 # Sistema
 .DS_Store
 Thumbs.db
+data/processed/

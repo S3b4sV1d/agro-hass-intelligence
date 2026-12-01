@@ -1,0 +1,68 @@
+{
+  "fuente": "Mendeley Data, DOI 10.17632/kb8gkdpggh.1 (CC BY 4.0)",
+  "criterio": "split fijo por finca (farm_code): ninguna finca en dos partes; los días pueden repetirse entre fincas de partes distintas (ver comprobaciones)",
+  "clases": {
+    "hoja_sana": "etiqueta 'healthy'",
+    "mancha_visible": "todo patrón sintomático, incluidas las mixtas"
+  },
+  "semilla": 42,
+  "n_folds_cv": 4,
+  "imagenes": 2097,
+  "conteos_split_clase": {
+    "train": {
+      "hoja_sana": 166,
+      "mancha_visible": 1165,
+      "total": 1331,
+      "% hoja_sana": 12.5
+    },
+    "val": {
+      "hoja_sana": 38,
+      "mancha_visible": 258,
+      "total": 296,
+      "% hoja_sana": 12.8
+    },
+    "test": {
+      "hoja_sana": 60,
+      "mancha_visible": 410,
+      "total": 470,
+      "% hoja_sana": 12.8
+    }
+  },
+  "comprobaciones": {
+    "fincas": {
+      "train": [
+        "f01",
+        "f04",
+        "f06",
+        "f09",
+        "f10",
+        "f11"
+      ],
+      "val": [
+        "f03",
+        "f05"
+      ],
+      "test": [
+        "f02",
+        "f07",
+        "f08"
+      ]
+    },
+    "fechas_compartidas_entre_splits": {
+      "train-val": [
+        "2026-04-09",
+        "2026-06-10"
+      ],
+      "train-test": [
+        "2026-04-09",
+        "2026-04-10",
+        "2026-06-10"
+      ],
+      "val-test": [
+        "2026-04-09",
+        "2026-06-10"
+      ]
+    }
+  },
+  "generado_utc": "2026-12-01T06:12:50+00:00"
+}
